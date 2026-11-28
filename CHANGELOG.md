@@ -3,6 +3,24 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## 2.11.1 — An update check that reads versions
+
+### Fixed
+
+- **The update check no longer calls a newer version outdated.** It compared the local version with the
+  latest GitHub release as strings: the release tag `v2.9.0` never equalled `2.9.0`, and a version
+  published before its GitHub release (2.10.0, 2.11.0) was announced as "not up to date, the latest
+  version is v2.9.0". Versions are now compared as numbers, the `v` of a tag is ignored, and only a
+  strictly older version is reported.
+- A failed check (no network, rate limit) no longer reports the framework as outdated.
+
+| Case | 2.11.0 | 2.11.1 |
+|------|--------|--------|
+| Local `2.11.0`, latest release `v2.9.0` | `The framework is not up to date, the latest version is v2.9.0` | *nothing* |
+| Local `2.9.0`, latest release `v2.9.0` | `The framework is not up to date, the latest version is v2.9.0` | *nothing* |
+| Local `2.2.1`, latest release `v2.11.1` | warning | warning |
+| GitHub unreachable | `... the latest version is null` | *nothing* |
+
 ## 2.11.0 — Collection components, thread-safe writer
 
 ### Added
