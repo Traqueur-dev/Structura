@@ -35,8 +35,9 @@ public class Updater {
      * Check if the plugin is up to date and log a warning if it's not
      */
     public static void checkUpdates() {
-        if(!Updater.isUpToDate()) {
-            LOGGER.warning("The framework is not up to date, the latest version is " + Updater.fetchLatestVersion());
+        String latest = Updater.fetchLatestVersion();
+        if (latest != null && isOlder(getVersion(), latest)) {
+            LOGGER.warning("The framework is not up to date, the latest version is " + latest);
         }
     }
 
@@ -59,12 +60,38 @@ public class Updater {
      * @return True if the plugin is up to date, false otherwise
      */
     public static boolean isUpToDate() {
-        try {
-            String latestVersion = fetchLatestVersion();
-            return getVersion().equals(latestVersion);
-        } catch (Exception e) {
-            return false;
+        String latest = fetchLatestVersion();
+        // A failed check is not a reason to call the framework outdated.
+        return latest == null || !isOlder(getVersion(), latest);
+    }
+
+    /**
+     * Compares two versions as versions, not as strings: a {@code v} prefix is ignored ({@code v2.9.0}
+     * is the release tag of {@code 2.9.0}) and a local version newer than the published release (a
+     * version published before its GitHub release, a snapshot) is not outdated.
+     *
+     * @return true when {@code current} is strictly older than {@code latest}
+     */
+    static boolean isOlder(String current, String latest) {
+        int[] a = numbers(current);
+        int[] b = numbers(latest);
+        for (int i = 0; i < Math.max(a.length, b.length); i++) {
+            int x = i < a.length ? a[i] : 0;
+            int y = i < b.length ? b[i] : 0;
+            if (x != y) {
+                return x < y;
+            }
         }
+        return false;
+    }
+
+    private static int[] numbers(String version) {
+        String clean = version == null ? "" : version.trim().replaceFirst("^[vV]", "");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\d+(\\.\\d+)*").matcher(clean);
+        if (!m.find()) {
+            return new int[0];
+        }
+        return java.util.Arrays.stream(m.group().split("\\.")).mapToInt(Integer::parseInt).toArray();
     }
 
     /**
