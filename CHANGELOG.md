@@ -33,6 +33,8 @@ a minor version adds features without breaking existing code.
 - **A new README**: what Structura is, installation and the reasons to use it on one screen; the reference moves to
   [docs/](docs/README.md), one page per subject, with a new page for Minecraft plugins and the validation
   annotations documented. Every exported package has its own Javadoc overview.
+- [docs/vs-jackson.md](docs/vs-jackson.md) reads the same configuration with Jackson and with Structura, and shows
+  the messages both give for the same mistakes.
 
 ### Removed
 
