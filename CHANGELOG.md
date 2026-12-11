@@ -16,6 +16,12 @@ a minor version adds features without breaking existing code.
   sub-types found from `permits` and to `PolymorphicRegistry.register(Class)`; a name passed to
   `register(String, Class)` wins over it. Without it, the name is the simple name in lowercase, as before.
 
+### Changed
+
+- Publishing goes through the Maven Central Portal tooling: one POM definition for every module, now with
+  the inception year, issue tracker and developer URL, and signed artifacts when a signing key is given.
+  Versions 2.x stay on the groupez repository; Maven Central starts with 3.0.0.
+
 ## 2.11.2 — A library that stays offline
 
 ### Changed

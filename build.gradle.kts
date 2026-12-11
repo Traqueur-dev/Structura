@@ -1,7 +1,22 @@
+import com.vanniktech.maven.publish.JavaLibrary
+import com.vanniktech.maven.publish.JavaPlatform
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import com.vanniktech.maven.publish.SourcesJar
+
 plugins {
     id("java-library")
-    id("maven-publish")
+    id("com.vanniktech.maven.publish") version "0.37.0"
 }
+
+// Published modules: Gradle project name → artifactId and description
+val publishedModules = mapOf(
+    "Structura" to ("structura-core" to "Hand-written YAML to immutable Java records: defaults, validation, " +
+            "polymorphic types and errors that point at the line (core)"),
+    "writer" to ("structura-writer" to "Writes Structura records back to YAML, keeping the comments of an " +
+            "edited file"),
+    "bom" to ("structura-bom" to "Structura Bill of Materials: aligns the versions of the Structura modules"),
+)
 
 allprojects {
     group = "fr.traqueur.structura"
@@ -11,8 +26,8 @@ allprojects {
         if (project.name != "bom")
             plugin("java-library")
         // example is a runnable demo, not a published artifact
-        if (project.name != "example") {
-            plugin("maven-publish")
+        if (project.name in publishedModules) {
+            plugin("com.vanniktech.maven.publish")
             if (project.name != "bom")
                 plugin("jacoco")
         }
@@ -41,8 +56,6 @@ allprojects {
             if (JavaVersion.current() < javaVersion) {
                 toolchain.languageVersion.set(JavaLanguageVersion.of(targetJavaVersion))
             }
-            withSourcesJar()
-            withJavadocJar()
         }
 
         // Compile against the Java 21 API whatever the JDK running the build (the CI also builds on 25)
@@ -97,6 +110,60 @@ allprojects {
         }
     }
 
+    // Maven Central (Central Portal) and the POM, for every published module.
+    // Credentials and signing key come from Gradle properties, in the CI from the environment:
+    // ORG_GRADLE_PROJECT_mavenCentralUsername, ORG_GRADLE_PROJECT_mavenCentralPassword,
+    // ORG_GRADLE_PROJECT_signingInMemoryKey, ORG_GRADLE_PROJECT_signingInMemoryKeyPassword.
+    plugins.withId("com.vanniktech.maven.publish") {
+        val (artifact, summary) = publishedModules.getValue(project.name)
+        configure<MavenPublishBaseExtension> {
+            // The bom applies java-platform in its own script, after this block runs
+            plugins.withId("java-platform") {
+                configure(JavaPlatform())
+            }
+            plugins.withId("java-library") {
+                configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = SourcesJar.Sources()))
+            }
+
+            coordinates(project.group.toString(), artifact, project.version.toString())
+            publishToMavenCentral()
+            // Signed when a key is given (always for Central); the groupez snapshots need none
+            if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+                signAllPublications()
+            }
+
+            pom {
+                name.set(artifact)
+                description.set(summary)
+                inceptionYear.set("2024")
+                url.set("https://github.com/Traqueur-dev/Structura")
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                        distribution.set("repo")
+                    }
+                }
+                developers {
+                    developer {
+                        id.set("traqueur")
+                        name.set("Traqueur")
+                        url.set("https://github.com/Traqueur-dev")
+                    }
+                }
+                scm {
+                    connection.set("scm:git:git://github.com/Traqueur-dev/Structura.git")
+                    developerConnection.set("scm:git:ssh://git@github.com/Traqueur-dev/Structura.git")
+                    url.set("https://github.com/Traqueur-dev/Structura")
+                }
+                issueManagement {
+                    system.set("GitHub")
+                    url.set("https://github.com/Traqueur-dev/Structura/issues")
+                }
+            }
+        }
+    }
+
     // Centralized groupez publishing repository for any module applying maven-publish
     plugins.withId("maven-publish") {
         configure<PublishingExtension> {
@@ -124,53 +191,15 @@ dependencies {
     api("org.yaml:snakeyaml:2.6")
 }
 
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            from(components["java"])
-
-            groupId = project.group.toString()
-            artifactId = "structura-core"
-            version = project.version.toString()
-
-            pom {
-                name.set("structura-core")
-                description.set("Type-safe YAML configuration library for Java 21+ (core)")
-                url.set("https://github.com/Traqueur-dev/Structura")
-
-                licenses {
-                    license {
-                        name.set("MIT License")
-                        url.set("https://opensource.org/licenses/MIT")
-                    }
-                }
-
-                developers {
-                    developer {
-                        id.set("traqueur")
-                        name.set("Traqueur")
-                    }
-                }
-
-                scm {
-                    connection.set("scm:git:git://github.com/Traqueur-dev/Structura.git")
-                    developerConnection.set("scm:git:ssh://github.com/Traqueur-dev/Structura.git")
-                    url.set("https://github.com/Traqueur-dev/Structura")
-                }
-            }
-        }
-    }
-}
-
-// Aggregates the publish task of the root project and every publishable subproject
+// Publishes every module to the groupez repository (build.yml). Not `publish`, which would also
+// target Maven Central: Central is reached only by the release workflow.
 tasks.register("publishAll") {
-    description = "Publishes all modules (core, writers, bom) to the Maven repository"
+    description = "Publishes all modules (core, writer, bom) to the groupez repository"
     group = "publishing"
 
-    dependsOn(tasks.named("publish"))
-    subprojects.forEach { sub ->
-        sub.plugins.withId("maven-publish") {
-            dependsOn(sub.tasks.named("publish"))
+    allprojects.forEach { module ->
+        module.plugins.withId("maven-publish") {
+            dependsOn(module.tasks.matching { it.name.startsWith("publishAllPublicationsToGroupez") })
         }
     }
 }
