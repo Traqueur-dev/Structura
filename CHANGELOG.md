@@ -15,6 +15,20 @@ a minor version adds features without breaking existing code.
 - **`@TypeName`** names a sub-type in the document (`@TypeName("s3") record S3Bucket(...)`). It applies to the
   sub-types found from `permits` and to `PolymorphicRegistry.register(Class)`; a name passed to
   `register(String, Class)` wins over it. Without it, the name is the simple name in lowercase, as before.
+- **Common JDK types without a custom reader:** `UUID`, `URI`, `Path`, `BigDecimal`, `BigInteger` and
+  `Instant`. Each wrong value says what was expected (`not-a-uuid is not a UUID`).
+- **`Duration`**, written `30s`, `5m`, `1h30m`, `2d`, `250ms` or in ISO-8601 (`PT30S`). A bare number is refused,
+  since its unit would be a guess. The writer uses the short form; `DurationFormat` parses and formats it.
+- **`Optional<T>` components.** An absent or null key gives `Optional.empty()`, never null, and is not
+  required; a present one is read as `T`. The writer leaves an empty one out.
+- The schema knows these types: `uuid`, `uri` and `date-time` formats in the JSON Schema, a pattern for durations.
+- `saveDefault` writes zero for a `BigDecimal`, a `BigInteger` and a `Duration` without a default annotation.
+
+### Fixed
+
+- **An unquoted date or timestamp is read.** `day: 2026-01-05`, which SnakeYAML turns into a
+  `java.util.Date`, failed with `Mon Jan 05 ... is not a date`; it now gives a `LocalDate`, a `LocalDateTime`
+  or an `Instant`, in UTC.
 
 ### Changed
 

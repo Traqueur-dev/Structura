@@ -309,14 +309,14 @@ public class FieldMapper {
     }
 
     /**
-     * Checks if a parameter is optional (@Options(optional = true)).
+     * Checks if a parameter is optional: {@code @Options(optional = true)}, or declared as {@code Optional<T>}.
      *
      * @param parameter the parameter to check
      * @return true if the parameter is optional
      */
     public boolean isOptional(Parameter parameter) {
-        return parameter.isAnnotationPresent(Options.class) &&
-                parameter.getAnnotation(Options.class).optional();
+        return parameter.getType() == java.util.Optional.class
+                || (parameter.isAnnotationPresent(Options.class) && parameter.getAnnotation(Options.class).optional());
     }
 
     /**

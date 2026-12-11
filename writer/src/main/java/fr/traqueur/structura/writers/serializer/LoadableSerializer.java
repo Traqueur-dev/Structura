@@ -17,6 +17,13 @@ import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
 
 import java.lang.reflect.*;
+import fr.traqueur.structura.conversion.DurationFormat;
+
+import java.math.BigDecimal;
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -40,7 +47,11 @@ import java.util.*;
  *   <li>{@code @Polymorphic(inline = true)} + {@code @Options(inline = true)} — fully inline:
  *       discriminator and all concrete fields at parent level</li>
  *   <li>{@code @Polymorphic(useKey = true)} — discriminator value becomes the YAML key</li>
- *   <li>{@link java.time.LocalDate} / {@link java.time.LocalDateTime} — ISO-8601 strings</li>
+ *   <li>{@link java.time.LocalDate} / {@link java.time.LocalDateTime} / {@link java.time.Instant} — ISO-8601 strings</li>
+ *   <li>{@link java.time.Duration} — the short form ({@code 1h30m}), ISO-8601 when it has none</li>
+ *   <li>{@link java.util.UUID}, {@link java.net.URI}, {@link java.nio.file.Path} — their text</li>
+ *   <li>{@link java.math.BigDecimal}, {@link java.math.BigInteger} — plain numbers, every digit kept</li>
+ *   <li>{@link java.util.Optional} — its value; an empty one is not written</li>
  *   <li>{@link java.lang.Enum} — snake_case name converted to kebab-case</li>
  *   <li>{@link fr.traqueur.structura.references.Reference} — serialized as its key string</li>
  * </ul>
@@ -221,6 +232,10 @@ public class LoadableSerializer {
             }
             return;
         }
+        if (value instanceof Optional<?> optional && optional.isEmpty()) {
+            // An empty Optional<T> is an absent key
+            return;
+        }
 
         // ── @Options(inline = true) ──────────────────────────────────────────
         if (isInline) {
@@ -293,6 +308,12 @@ public class LoadableSerializer {
 
         if (value instanceof Reference<?> ref) return ref.key();
 
+        if (value instanceof Optional<?> optional) {
+            Type inner = genericType instanceof ParameterizedType paramType
+                    ? paramType.getActualTypeArguments()[0] : Object.class;
+            return optional.map(present -> serializeValue(present, inner, path)).orElse(null);
+        }
+
         // This serializer's own writers first, then the global ones
         for (CustomWriterRegistry registry : writerRegistries()) {
             Optional<Object> custom = registry.write(value, genericType, path,
@@ -312,6 +333,11 @@ public class LoadableSerializer {
         if (value instanceof Enum<?> e)        return fieldMapper.convertSnakeCaseToKebabCase(e.name());
         if (value instanceof LocalDate d)      return d.format(DATE_FORMATTER);
         if (value instanceof LocalDateTime dt) return dt.format(DATE_TIME_FORMATTER);
+        if (value instanceof Instant instant)  return instant.toString();
+        if (value instanceof Duration d)       return DurationFormat.format(d);
+        if (value instanceof UUID || value instanceof URI || value instanceof Path) return value.toString();
+        // SnakeYAML writes a BigDecimal without a fractional part as !!float '1': a whole one is written as an integer
+        if (value instanceof BigDecimal decimal && decimal.scale() <= 0) return decimal.toBigInteger();
 
         return value;
     }

@@ -17,6 +17,7 @@ https://github.com/user-attachments/assets/2dcaa298-9e4f-4838-9e81-c4cf4b6e0e40
 - 📖 **Custom readers**: TypeToken-based custom type conversion for external libraries (Adventure API, etc.)
 - ✍️ **YAML serialization**: Write records back to YAML with the optional `structura-writer` module (full read/write round-trips)
 - 🔀 **Automatic type conversion**: Smart conversion between compatible types
+- 🧰 **Common JDK types**: `UUID`, `URI`, `Path`, `BigDecimal`, `BigInteger`, `LocalDate`, `LocalDateTime`, `Instant`, `Duration` (`30s`, `1h30m` or ISO-8601) and `Optional<T>` read with no custom reader
 - 🎨 **Kebab-case mapping**: Automatic camelCase ↔ kebab-case field name conversion
 - 📦 **Modular**: Split into `structura-core`, `structura-writer`, and a `structura-bom`; SnakeYAML is the only runtime dependency
 
@@ -1017,7 +1018,10 @@ The writer is symmetric with the reader — it understands the same feature set:
 - `@Options(optional = true)` — null fields are silently omitted (not written as `null`)
 - `@Options(isKey = true)` — both simple (key becomes the map key) and complex (key sub-record flattened)
 - `@Polymorphic` in all modes — standard, `inline = true`, fully inline, and `useKey = true`
-- `LocalDate` / `LocalDateTime` — written as ISO-8601 strings
+- `LocalDate` / `LocalDateTime` / `Instant` — written as ISO-8601 strings
+- `Duration` — written in the short form (`1h30m`, `250ms`), ISO-8601 when it has none
+- `UUID`, `URI`, `Path` — their text; `BigDecimal`, `BigInteger` — plain numbers
+- `Optional<T>` — its value; an empty one is not written
 - Enums — constant name converted to kebab-case
 - `Reference<T>` — serialized back to its key string
 - Lists, Sets, and Maps of any of the above
@@ -1130,6 +1134,31 @@ public record FlexibleConfig(
     @Options(optional = true) @DefaultString("fallback") String optionalWithDefault
 ) implements Loadable {}
 ```
+
+An `Optional<T>` component is optional too, and is never null: an absent or null key gives
+`Optional.empty()`, a present one is read as `T`.
+
+```java
+public record Contact(String name, Optional<String> email, Optional<Duration> retry) implements Loadable {}
+```
+
+### Common Value Types
+
+These JDK types are read without a custom reader, and written back by `structura-writer`:
+
+| Type | YAML | Notes |
+|------|------|-------|
+| `UUID` | `123e4567-e89b-12d3-a456-426614174000` | |
+| `URI` | `https://api.example.com/v1` | |
+| `Path` | `/var/lib/app` | |
+| `BigDecimal` | `19.95` or `"19.90"` | an unquoted decimal goes through a `double`: quote it to keep trailing zeros or more than 15 digits |
+| `BigInteger` | `123456789012345678901234567890` | |
+| `LocalDate` | `2026-01-05` | |
+| `LocalDateTime` | `2026-01-05T10:15:30` | |
+| `Instant` | `2026-01-05T10:15:30Z` | |
+| `Duration` | `30s`, `5m`, `1h30m`, `2d`, `250ms`, `1h 30m`, `PT30S` | units from largest to smallest, each once; a bare number is refused |
+
+The schema describes them too: `format: uuid`, `uri` and `date-time` in the JSON Schema, and a pattern for a duration.
 
 ### Collections
 

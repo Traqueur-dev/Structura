@@ -49,9 +49,21 @@ final class JsonSchemaWriter {
                 json.put("type", "string");
                 json.put("format", "date");
             }
-            case DATE_TIME -> {
+            case DATE_TIME, INSTANT -> {
                 json.put("type", "string");
                 json.put("format", "date-time");
+            }
+            case DURATION -> {
+                json.put("type", "string");
+                json.put("pattern", "^\\s*([+-]?[Pp].*|(\\d+d)?\\s*(\\d+h)?\\s*(\\d+m)?\\s*(\\d+s)?\\s*(\\d+ms)?)\\s*$");
+            }
+            case UUID -> {
+                json.put("type", "string");
+                json.put("format", "uuid");
+            }
+            case URI -> {
+                json.put("type", "string");
+                json.put("format", "uri");
             }
             case CUSTOM, ANY -> { /* any value */ }
         }

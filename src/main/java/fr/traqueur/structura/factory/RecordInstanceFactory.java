@@ -302,9 +302,11 @@ public class RecordInstanceFactory {
             value = enrichWithFieldNameAsDiscriminator(value, fieldName, component.getType(), fullPath);
         }
 
-        return value != null
-                ? valueConverter.convert(value, component.getGenericType(), component.getType(), fullPath)
-                : null;
+        if (value == null) {
+            // An absent or null Optional<T> is empty, never null
+            return component.getType() == Optional.class ? Optional.empty() : null;
+        }
+        return valueConverter.convert(value, component.getGenericType(), component.getType(), fullPath);
     }
 
     /**
