@@ -36,6 +36,8 @@ public final class ReadSession {
     private int strictScopes;
 
     /**
+     * Creates a session.
+     *
      * @param collectErrors whether errors are collected and reported together at the end of the read
      */
     public ReadSession(boolean collectErrors) {
@@ -43,6 +45,8 @@ public final class ReadSession {
     }
 
     /**
+     * Creates a session that may refuse unknown keys.
+     *
      * @param collectErrors whether errors are collected and reported together at the end of the read
      * @param strictKeys whether a key that no component reads is an error everywhere in the document
      */
@@ -51,6 +55,8 @@ public final class ReadSession {
     }
 
     /**
+     * Creates a session with the processor's own registries.
+     *
      * @param collectErrors whether errors are collected and reported together at the end of the read
      * @param strictKeys whether a key that no component reads is an error everywhere in the document
      * @param readers the processor's own reader registry, looked up before the global one, or null
@@ -65,7 +71,7 @@ public final class ReadSession {
     }
 
     /**
-     * @return the reader registries of the current read, in lookup order: the processor's own, then the global one
+     * {@return the reader registries of the current read, in lookup order: the processor's own, then the global one}
      */
     public static List<CustomReaderRegistry> readerRegistries() {
         ReadSession session = CURRENT.get();
@@ -118,7 +124,7 @@ public final class ReadSession {
     }
 
     /**
-     * @return the errors collected so far, in the order they were met
+     * {@return the errors collected so far, in the order they were met}
      */
     public List<StructuraException> errors() {
         return errors;
@@ -140,8 +146,8 @@ public final class ReadSession {
     }
 
     /**
-     * @return whether unknown keys are refused at this point of the read: everywhere in strict mode,
-     *         and beneath a record annotated {@code @Strict}
+     * {@return whether unknown keys are refused at this point of the read: everywhere in strict mode,
+     *         and beneath a record annotated {@code @Strict}}
      */
     public static boolean strictKeys() {
         ReadSession session = CURRENT.get();
@@ -185,6 +191,8 @@ public final class ReadSession {
     }
 
     /**
+     * Tells whether a node was shared by its owner.
+     *
      * @param node a node
      * @return whether the node was {@link #share shared} by its owner
      */
@@ -194,8 +202,8 @@ public final class ReadSession {
     }
 
     /**
-     * @return the number of errors collected so far in the current session, 0 outside of one;
-     *         a read compares it before and after a value to know whether that value failed
+     * {@return the number of errors collected so far in the current session, 0 outside of one;
+     *         a read compares it before and after a value to know whether that value failed}
      */
     public static int errorCount() {
         ReadSession session = CURRENT.get();

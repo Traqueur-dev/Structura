@@ -161,14 +161,14 @@ public final class YamlDocument {
     }
 
     /**
-     * @return the document as plain Java values, exactly as {@code new Yaml().load(text)} returns it
+     * {@return the document as plain Java values, exactly as {@code new Yaml().load(text)} returns it}
      */
     public Object data() {
         return data;
     }
 
     /**
-     * @return the name of the source, or null
+     * {@return the name of the source, or null}
      */
     public String source() {
         return source;

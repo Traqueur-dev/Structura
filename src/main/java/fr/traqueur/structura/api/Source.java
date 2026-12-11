@@ -25,6 +25,8 @@ import java.util.Objects;
 public record Source(String name, String text) {
 
     /**
+     * Creates a source, checking that its name and text are present.
+     *
      * @param name the name shown in error positions
      * @param text the YAML content
      */
@@ -34,6 +36,8 @@ public record Source(String name, String text) {
     }
 
     /**
+     * Creates a source.
+     *
      * @param name the name shown in error positions, such as {@code config.yml (jar)}
      * @param text the YAML content
      * @return the source

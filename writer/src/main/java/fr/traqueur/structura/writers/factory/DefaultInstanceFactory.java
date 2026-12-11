@@ -17,10 +17,16 @@ import java.util.*;
  */
 public class DefaultInstanceFactory {
 
+    /** Creates a factory. */
+    public DefaultInstanceFactory() {}
+
     /**
      * Instantiates {@code configClass} with default values.
      * Resolution order: {@code @Default*} annotations → nested records → empty collections → zero-values.
      *
+     * @param configClass the record to instantiate
+     * @param <T> the type of the record
+     * @return an instance holding the default value of every component
      * @throws StructuraWriterException if the class is not a record or instantiation fails
      */
     public <T extends Loadable> T createDefault(Class<T> configClass) {

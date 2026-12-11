@@ -93,6 +93,10 @@ public class Structura {
      * </ul>
      */
     public static class StructuraBuilder {
+
+        /** Creates a builder with the default settings; {@link Structura#builder()} does the same. */
+        public StructuraBuilder() {}
+
         private boolean validateOnParse = true;
         private boolean collectErrors = false;
         private boolean strictKeys = false;
@@ -330,6 +334,16 @@ public class Structura {
         PROCESSOR.parseEnum(yamlContent, enumClass);
     }
 
+    /**
+     * Writes every constant of a configuration enum to a YAML file, replacing its content.
+     *
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.</p>
+     *
+     * @param file      the file to write
+     * @param enumClass the class of the enum
+     * @param <E>       the type of the enum, which must implement {@link Loadable}
+     * @throws StructuraException if the writer module is absent or the file cannot be written
+     */
     public static <E extends Enum<E> & Loadable> void writeEnum(Path file, Class<E> enumClass) {
         requireWriter().writeEnum(file, enumClass);
     }

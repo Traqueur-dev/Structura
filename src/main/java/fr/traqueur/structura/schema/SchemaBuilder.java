@@ -44,6 +44,8 @@ public final class SchemaBuilder {
     private final Set<Class<?>> visiting = new HashSet<>();
 
     /**
+     * Creates a builder.
+     *
      * @param polymorphics finds the registry of a polymorphic interface, for its sub-types
      * @param hasReader whether a custom reader reads a type
      */
@@ -54,6 +56,8 @@ public final class SchemaBuilder {
     }
 
     /**
+     * Describes what a type reads.
+     *
      * @param type a record implementing Loadable, or an enum implementing Loadable
      * @return its schema
      */
