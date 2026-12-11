@@ -406,6 +406,18 @@ PolymorphicRegistry.create(DatabaseConfig.class, registry -> {
 });
 ```
 
+A **sealed** interface needs no registration: its sub-types come from its `permits` clause, each under its
+simple name in lowercase, or the name given by `@TypeName`. A registry created explicitly always wins.
+
+```java
+@Polymorphic(key = "type")
+public sealed interface DatabaseConfig extends Loadable permits MySQLConfig, PostgreSQLConfig, MongoConfig {}
+
+@TypeName("mysql") public record MySQLConfig(...) implements DatabaseConfig {}     // type: mysql
+@TypeName("postgresql") public record PostgreSQLConfig(...) implements DatabaseConfig {}
+@TypeName("mongodb") public record MongoConfig(...) implements DatabaseConfig {}
+```
+
 4. **Use in your configuration**:
 
 ```java
