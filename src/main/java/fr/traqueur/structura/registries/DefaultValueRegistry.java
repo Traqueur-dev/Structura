@@ -77,9 +77,15 @@ public class DefaultValueRegistry {
      *
      * @param type The type of the parameter for which to retrieve the default value.
      * @param annotations The list of annotations presents on the parameter.
-     * @return The default value if found, otherwise null.
+     * @return The default value if found, otherwise null. For {@link Default @Default}, its text, which the
+     *         caller converts to {@code type} as a value of the document (see {@link #isTextDefault(List)}).
      */
     public Object getDefaultValue(Class<?> type, List<Annotation> annotations) {
+        for (Annotation annotation : annotations) {
+            if (annotation instanceof Default text) {
+                return text.value(); // converted by the reader, as a value of the document
+            }
+        }
         Map<Class<? extends Annotation>, Function<Annotation, Object>> typeHandlers = handlers.get(type);
         checkDefaultEmpty(type, annotations, typeHandlers);
         if (typeHandlers == null) {
@@ -96,6 +102,17 @@ public class DefaultValueRegistry {
             }
         }
         return null;
+    }
+
+    /**
+     * Whether the default of a component is the text of a {@link Default @Default}, still to be converted to
+     * the component's type.
+     *
+     * @param annotations the annotations of the component
+     * @return true when one of them is {@code @Default}
+     */
+    public static boolean isTextDefault(List<Annotation> annotations) {
+        return annotations.stream().anyMatch(annotation -> annotation instanceof Default);
     }
 
     /**

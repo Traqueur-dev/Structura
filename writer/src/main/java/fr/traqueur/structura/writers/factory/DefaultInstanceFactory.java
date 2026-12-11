@@ -2,6 +2,9 @@ package fr.traqueur.structura.writers.factory;
 
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.api.Loadable;
+import fr.traqueur.structura.conversion.ValueConverter;
+import fr.traqueur.structura.factory.RecordInstanceFactory;
+import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.writers.exceptions.StructuraWriterException;
 
@@ -9,6 +12,7 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Duration;
@@ -59,11 +63,42 @@ public class DefaultInstanceFactory {
         }
     }
 
+    /**
+     * The default value given by a {@code @Default*} annotation, the text of {@code @Default} converted to the
+     * type as the reader does.
+     *
+     * @param type        the type of the component or field
+     * @param genericType the same, with its type arguments
+     * @param annotations its annotations
+     * @param path        where it is, for the error when the text does not fit the type
+     * @return the default value, or null when no annotation gives one
+     */
+    public static Object annotatedDefault(Class<?> type, Type genericType, List<Annotation> annotations, String path) {
+        Object value = DefaultValueRegistry.getInstance().getDefaultValue(type, annotations);
+        if (value == null || !DefaultValueRegistry.isTextDefault(annotations)) {
+            return value;
+        }
+        return TextConverter.INSTANCE.convert(value, genericType, type, path);
+    }
+
+    /** The reader's conversion, built once: a {@code @Default} text is read as a value of the document. */
+    private static final class TextConverter {
+        private static final ValueConverter INSTANCE = create();
+
+        private static ValueConverter create() {
+            RecordInstanceFactory records = new RecordInstanceFactory(new FieldMapper());
+            ValueConverter converter = new ValueConverter(records);
+            records.setValueConverter(converter);
+            return converter;
+        }
+    }
+
     private Object resolveDefault(RecordComponent component, Parameter parameter) {
         Class<?> type = component.getType();
         List<Annotation> annotations = Arrays.asList(parameter.getAnnotations());
 
-        Object registryDefault = DefaultValueRegistry.getInstance().getDefaultValue(type, annotations);
+        Object registryDefault = annotatedDefault(type, component.getGenericType(), annotations,
+                FieldMapper.keyOf(component));
         if (registryDefault != null) return registryDefault;
 
         if (type.isRecord() && Loadable.class.isAssignableFrom(type)) {

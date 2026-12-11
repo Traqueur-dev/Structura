@@ -22,6 +22,13 @@ a minor version adds features without breaking existing code.
 - **`Optional<T>` components.** An absent or null key gives `Optional.empty()`, never null, and is not
   required; a present one is read as `T`. The writer leaves an empty one out.
 - The schema knows these types: `uuid`, `uri` and `date-time` formats in the JSON Schema, a pattern for durations.
+- **`@Default("...")`**, the default of any type read from a single value, written as in the document and read
+  the same way: `@Default("30s") Duration`, `@Default("https://api.example.com") URI`, `@Default("19.90")
+  BigDecimal`, `@Default("2026-01-01") LocalDate`, an enum, or a type with a custom reader of text. A text that
+  does not fit the type is reported at the key. It works on record components and on configurable enum fields,
+  in the schema (a number stays a number in the JSON Schema) and with `saveDefault()`.
+- The writer quotes a `BigDecimal` that a `double` would not give back exactly (`'19.90'`), so that it reads
+  back digit for digit.
 - `saveDefault` writes zero for a `BigDecimal`, a `BigInteger` and a `Duration` without a default annotation.
 
 - **Descriptions are written as comments.** `write()` and `saveDefault()` put the description of each key

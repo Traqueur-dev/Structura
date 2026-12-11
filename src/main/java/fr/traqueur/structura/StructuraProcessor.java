@@ -21,6 +21,7 @@ import fr.traqueur.structura.schema.SchemaBuilder;
 import fr.traqueur.structura.types.TypeToken;
 import fr.traqueur.structura.validation.Validator;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -508,8 +509,18 @@ public class StructuraProcessor {
                 }
 
                 if (fieldValue == null) {
-                    fieldValue = DefaultValueRegistry.getInstance()
-                            .getDefaultValue(field.getType(), List.of(field.getAnnotations()));
+                    List<Annotation> annotations = List.of(field.getAnnotations());
+                    fieldValue = DefaultValueRegistry.getInstance().getDefaultValue(field.getType(), annotations);
+                    if (fieldValue != null && DefaultValueRegistry.isTextDefault(annotations)) {
+                        String fieldPath = fieldMapper.buildPath(path, fieldMapper.getFieldNameFromField(field));
+                        try {
+                            fieldValue = valueConverter.convert(fieldValue, field.getGenericType(), field.getType(),
+                                    fieldPath);
+                        } catch (StructuraException e) {
+                            ReadSession.report(e);
+                            continue;
+                        }
+                    }
                 }
 
                 if (fieldValue != null) {
