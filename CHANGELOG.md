@@ -3,6 +3,19 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## Unreleased
+
+### Changed
+
+- **Loading Structura no longer makes a network request.** The first use of `Structura` called
+  `api.github.com` synchronously, without a timeout, to check for a newer release: a startup blocked
+  offline or behind a proxy, a request made on behalf of every application using the library, and a
+  warning in its logs. The check is gone; Maven Central, Dependabot or Renovate tell you about new versions.
+
+### Deprecated
+
+- `Updater`, which nothing calls anymore. It will be removed in 3.0.0.
+
 ## 2.11.1 — An update check that reads versions
 
 ### Fixed
