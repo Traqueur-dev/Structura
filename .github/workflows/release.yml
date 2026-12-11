@@ -84,6 +84,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A release created by hand for the tag is kept as it is: the artifacts are on Central either way
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::notice::A release already exists for $GITHUB_REF_NAME: it is left as it is"
+            exit 0
+          fi
           flags=""
           [ "${{ steps.version.outputs.prerelease }}" = "true" ] && flags="--prerelease"
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "${{ steps.notes.outputs.title }}" \
