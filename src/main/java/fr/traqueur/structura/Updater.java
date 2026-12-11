@@ -5,7 +5,6 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.Properties;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
@@ -14,7 +13,6 @@ import java.util.logging.Logger;
  */
 public class Updater {
 
-    private static final String VERSION_PROPERTY_FILE = "structura.properties";
     private static final URL URL_LATEST_RELEASE;
     private static final Logger LOGGER = Logger.getLogger("Structura");
 
@@ -42,17 +40,11 @@ public class Updater {
     }
 
     /**
-     * Get the version of the plugin
-     * @return The version of the plugin
+     * Get the version of Structura, from the {@code Implementation-Version} of its jar manifest
+     * @return The version of Structura, or null when it does not run from its jar
      */
     public static String getVersion() {
-        Properties prop = new Properties();
-        try {
-            prop.load(Updater.class.getClassLoader().getResourceAsStream(VERSION_PROPERTY_FILE));
-            return prop.getProperty("version");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        return Updater.class.getPackage().getImplementationVersion();
     }
 
     /**

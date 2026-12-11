@@ -50,6 +50,7 @@ allprojects {
         tasks.named<Jar>("jar") {
             manifest {
                 attributes["Automatic-Module-Name"] = moduleName
+                attributes["Implementation-Version"] = project.version.toString()
             }
         }
 
@@ -95,25 +96,6 @@ allprojects {
 
 dependencies {
     api("org.yaml:snakeyaml:2.6")
-}
-
-// Generates structura.properties under build/ — read at runtime by Updater.getVersion()
-val generateVersionProperties = tasks.register("generateVersionProperties") {
-    // Capture values at configuration time so doLast does not touch `project`
-    // (required for the Gradle configuration cache / Gradle 10 compatibility).
-    val outputDir = layout.buildDirectory.dir("generated/resources/version")
-    val versionString = project.version.toString()
-    inputs.property("version", versionString)
-    outputs.dir(outputDir)
-    doLast {
-        val file = outputDir.get().file("structura.properties").asFile
-        file.parentFile.mkdirs()
-        file.writeText("version=$versionString")
-    }
-}
-
-sourceSets.main {
-    resources.srcDir(generateVersionProperties)
 }
 
 publishing {
