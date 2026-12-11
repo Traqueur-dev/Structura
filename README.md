@@ -24,32 +24,46 @@ https://github.com/user-attachments/assets/2dcaa298-9e4f-4838-9e81-c4cf4b6e0e40
 
 ### Installation
 
-Add Structura to your project:
+Structura is on Maven Central. With Gradle (Kotlin DSL):
 
-```gradle
+```kotlin
 repositories {
-    maven { url = "https://repo.groupez.dev/releases" } // Add Structura repository, replace releases with snapshots if needed
+    mavenCentral()
 }
 
 dependencies {
     // Core (reading YAML). SnakeYAML is pulled in transitively.
-    implementation("fr.traqueur.structura:structura-core:<VERSION>") // Replace <VERSION> with the latest release
+    implementation("dev.traqueur.structura:structura-core:2.12.0")
 
-    // Optional: reverse serialization (writing records back to YAML)
-    implementation("fr.traqueur.structura:structura-writer:<VERSION>")
+    // Optional: writing records back to YAML
+    implementation("dev.traqueur.structura:structura-writer:2.12.0")
 }
+```
+
+With Maven:
+
+```xml
+<dependency>
+    <groupId>dev.traqueur.structura</groupId>
+    <artifactId>structura-core</artifactId>
+    <version>2.12.0</version>
+</dependency>
 ```
 
 Or use the BOM to align module versions:
 
-```gradle
+```kotlin
 dependencies {
-    implementation(platform("fr.traqueur.structura:structura-bom:<VERSION>"))
+    implementation(platform("dev.traqueur.structura:structura-bom:2.12.0"))
 
-    implementation("fr.traqueur.structura:structura-core")
-    implementation("fr.traqueur.structura:structura-writer")
+    implementation("dev.traqueur.structura:structura-core")
+    implementation("dev.traqueur.structura:structura-writer")
 }
 ```
+
+> Up to 2.11.2, Structura was published as `fr.traqueur.structura` on the groupez repository. From 2.12.0 on,
+> it is `dev.traqueur.structura` on Maven Central: only the dependency coordinates change, the Java packages
+> (`fr.traqueur.structura.*`) stay the same.
 
 ### Basic Usage
 

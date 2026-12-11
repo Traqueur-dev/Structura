@@ -16,6 +16,14 @@ a minor version adds features without breaking existing code.
   sub-types found from `permits` and to `PolymorphicRegistry.register(Class)`; a name passed to
   `register(String, Class)` wins over it. Without it, the name is the simple name in lowercase, as before.
 
+### Changed
+
+- **Structura is on Maven Central, as `dev.traqueur.structura`.** Replace `fr.traqueur.structura` with
+  `dev.traqueur.structura` in your dependencies and use `mavenCentral()`; the groupez repository is no longer
+  needed. Artifact names (`structura-core`, `structura-writer`, `structura-bom`) and Java packages
+  (`fr.traqueur.structura.*`) do not change, so no code changes. Versions up to 2.11.2 stay where they were.
+- Releases are signed and published from version tags; snapshots are no longer published.
+
 ## 2.11.2 — A library that stays offline
 
 ### Changed
