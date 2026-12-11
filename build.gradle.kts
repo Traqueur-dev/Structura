@@ -19,7 +19,7 @@ val publishedModules = mapOf(
 )
 
 allprojects {
-    group = "fr.traqueur.structura"
+    group = "dev.traqueur.structura"
     version = property("version") as String
 
     apply {
@@ -32,9 +32,6 @@ allprojects {
                 plugin("jacoco")
         }
     }
-
-    // CI override: version becomes the short commit sha when building from the pipeline
-    System.getProperty("github.sha")?.let { version = it }
 
     repositories {
         mavenCentral()
@@ -127,7 +124,7 @@ allprojects {
 
             coordinates(project.group.toString(), artifact, project.version.toString())
             publishToMavenCentral()
-            // Signed when a key is given (always for Central); the groupez snapshots need none
+            // Signed when a key is given: always in the release workflow, never needed for a local build
             if (providers.gradleProperty("signingInMemoryKey").isPresent) {
                 signAllPublications()
             }
@@ -163,43 +160,10 @@ allprojects {
             }
         }
     }
-
-    // Centralized groupez publishing repository for any module applying maven-publish
-    plugins.withId("maven-publish") {
-        configure<PublishingExtension> {
-            repositories {
-                maven {
-                    val repo = System.getProperty("repository.name", "snapshots")
-                    name = "groupez${repo.replaceFirstChar { it.uppercase() }}"
-                    url = uri("https://repo.groupez.dev/${repo.lowercase()}")
-                    credentials {
-                        username = (findProperty("${name}Username") as String?) ?: System.getenv("MAVEN_USERNAME")
-                        password = (findProperty("${name}Password") as String?) ?: System.getenv("MAVEN_PASSWORD")
-                    }
-                    authentication {
-                        create("basic", BasicAuthentication::class)
-                    }
-                }
-            }
-        }
-    }
 }
 
 // ───────────────────────────── Core module (root project) ─────────────────────────────
 
 dependencies {
     api("org.yaml:snakeyaml:2.6")
-}
-
-// Publishes every module to the groupez repository (build.yml). Not `publish`, which would also
-// target Maven Central: Central is reached only by the release workflow.
-tasks.register("publishAll") {
-    description = "Publishes all modules (core, writer, bom) to the groupez repository"
-    group = "publishing"
-
-    allprojects.forEach { module ->
-        module.plugins.withId("maven-publish") {
-            dependsOn(module.tasks.matching { it.name.startsWith("publishAllPublicationsToGroupez") })
-        }
-    }
 }

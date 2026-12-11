@@ -18,9 +18,11 @@ a minor version adds features without breaking existing code.
 
 ### Changed
 
-- Publishing goes through the Maven Central Portal tooling: one POM definition for every module, now with
-  the inception year, issue tracker and developer URL, and signed artifacts when a signing key is given.
-  Versions 2.x stay on the groupez repository; Maven Central starts with 3.0.0.
+- **Structura is on Maven Central, as `dev.traqueur.structura`.** Replace `fr.traqueur.structura` with
+  `dev.traqueur.structura` in your dependencies and use `mavenCentral()`; the groupez repository is no longer
+  needed. Artifact names (`structura-core`, `structura-writer`, `structura-bom`) and Java packages
+  (`fr.traqueur.structura.*`) do not change, so no code changes. Versions up to 2.11.2 stay where they were.
+- Releases are signed and published from version tags; snapshots are no longer published.
 
 ## 2.11.2 — A library that stays offline
 

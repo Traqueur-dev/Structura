@@ -10,7 +10,7 @@ javaPlatform {
 
 dependencies {
     constraints {
-        api(project(":"))                  // fr.traqueur.structura:structura-core
-        api(project(":writer")) // fr.traqueur.structura:structura-writer
+        api(project(":"))        // dev.traqueur.structura:structura-core
+        api(project(":writer"))  // dev.traqueur.structura:structura-writer
     }
 }

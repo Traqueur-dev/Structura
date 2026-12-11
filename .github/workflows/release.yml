@@ -2,9 +2,9 @@ name: Release
 
 # Runs when a version tag is pushed (v2.12.0, v3.0.0, v3.0.0-rc1...).
 # - checks that the tag matches gradle.properties, builds and tests;
-# - from 3.0.0 on, publishes the signed modules to Maven Central: a pre-release tag (with a "-")
-#   only uploads the deployment, to check and then release or drop on central.sonatype.com;
-#   a final tag uploads and releases. The 2.x versions stay on the groupez repository (build.yml);
+# - publishes the signed modules to Maven Central: a pre-release tag (with a "-") only uploads
+#   the deployment, to check and then release or drop on central.sonatype.com; a final tag
+#   uploads and releases;
 # - creates the GitHub release with the section of CHANGELOG.md for the version.
 on:
   push:
@@ -41,16 +41,13 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match version=$declared in gradle.properties"
             exit 1
           fi
-          major="${version%%.*}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "central=$([ "$major" -ge 3 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "prerelease=$([[ "$version" == *-* ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: ./gradlew build
 
       - name: Publish to Maven Central
-        if: steps.version.outputs.central == 'true'
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
