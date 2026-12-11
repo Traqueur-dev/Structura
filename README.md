@@ -1749,4 +1749,5 @@ cannot be reached.
 
 - Java 21 or higher
 - Gradle 8.10 or higher (the project builds with the Gradle 9.5.1 wrapper)
-- SnakeYAML 2.6 (pulled in transitively for YAML parsing)
+- SnakeYAML 2.6, a runtime dependency pulled in transitively; it is not part of Structura's API, so your code
+  does not see it unless you depend on it yourself

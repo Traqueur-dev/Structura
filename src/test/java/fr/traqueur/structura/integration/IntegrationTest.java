@@ -1,6 +1,6 @@
 package fr.traqueur.structura.integration;
 
-import fr.traqueur.structura.StructuraProcessor;
+import fr.traqueur.structura.api.StructuraProcessor;
 import fr.traqueur.structura.api.Structura;
 import fr.traqueur.structura.exceptions.StructuraException;
 import org.junit.jupiter.api.DisplayName;

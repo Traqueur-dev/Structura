@@ -14,10 +14,7 @@
 @SuppressWarnings("module") // the qualified export names the writer, which is not compiled with the core
 module fr.traqueur.structura {
     requires org.yaml.snakeyaml;
-    // For the deprecated Updater, removed in 3.0 with it
-    requires java.logging;
 
-    exports fr.traqueur.structura;
     exports fr.traqueur.structura.annotations;
     exports fr.traqueur.structura.annotations.defaults;
     exports fr.traqueur.structura.annotations.validation;

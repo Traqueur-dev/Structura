@@ -8,6 +8,16 @@ If you use `Structura`, the annotations, `Loadable`, the registries and the writ
 
 ## Imports
 
+### `StructuraProcessor`
+
+| Before | After |
+|--------|-------|
+| `fr.traqueur.structura.StructuraProcessor` | `fr.traqueur.structura.api.StructuraProcessor` |
+| `new StructuraProcessor(validate, collect, strict, readers, polymorphics, nested)` | `Structura.builder().withValidation(validate).collectErrors(collect).strictKeys(strict).readers(readers).polymorphics(polymorphics).validateNested(nested).build()` |
+
+Every option of the constructors has its builder method; an option left out keeps its default (validation on,
+the others off, nested validation on).
+
 ### Writer (`structura-writer`)
 
 The writer's packages are merged into `fr.traqueur.structura.writer`, the module name the jar already declared.
@@ -32,6 +42,20 @@ becomes `writer.`.
 | `fr.traqueur.structura.mapping.Polymorphism` | `fr.traqueur.structura.schema.Polymorphism` |
 | `fr.traqueur.structura.mapping.UnknownKeys` | `fr.traqueur.structura.schema.UnknownKeys` |
 | `new SchemaBuilder(polymorphics, hasReader).describe(type)` | `Schema.describe(type, polymorphics, readers)` |
+
+## Removed
+
+- **`Updater`**: the update check was already gone in 2.11.2. Maven Central, Dependabot or Renovate tell you
+  about new versions.
+
+## SnakeYAML
+
+Structura still reads YAML with SnakeYAML, but as a runtime dependency only: no SnakeYAML type is part of its
+API. If your code imports `org.yaml.snakeyaml` and relied on Structura to bring it, declare it:
+
+```kotlin
+implementation("org.yaml:snakeyaml:2.6")
+```
 
 ## Modular applications
 

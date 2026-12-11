@@ -1,6 +1,7 @@
 package fr.traqueur.structura.helpers;
 
-import fr.traqueur.structura.StructuraProcessor;
+import fr.traqueur.structura.api.Structura;
+import fr.traqueur.structura.api.StructuraProcessor;
 import fr.traqueur.structura.api.Loadable;
 import fr.traqueur.structura.internal.ValueConverter;
 import fr.traqueur.structura.exceptions.StructuraException;
@@ -29,14 +30,14 @@ public final class TestHelpers {
      * Creates a StructuraProcessor with validation enabled.
      */
     public static StructuraProcessor createProcessor() {
-        return new StructuraProcessor(true);
+        return Structura.builder().withValidation(true).build();
     }
 
     /**
      * Creates a StructuraProcessor with validation disabled.
      */
     public static StructuraProcessor createProcessorWithoutValidation() {
-        return new StructuraProcessor(false);
+        return Structura.builder().withValidation(false).build();
     }
 
     // ==================== ValueConverter Creation ====================
