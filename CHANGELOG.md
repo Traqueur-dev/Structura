@@ -7,6 +7,13 @@ a minor version adds features without breaking existing code.
 
 3.0 is the release with every breaking change at once; [MIGRATING.md](MIGRATING.md) lists each of them.
 
+### Added
+
+- **Structura is made of Java modules**: `fr.traqueur.structura` and `fr.traqueur.structura.writer`, the names
+  their jars already declared. They export the API packages only; the internals are reachable by the writer
+  alone. The writer is provided to `Structura` as a service. A modular application opens the packages of its
+  non-public records and of its configurable enums to `fr.traqueur.structura`; on the classpath nothing changes.
+
 ### Changed
 
 - **The internals leave the API.** The classes deprecated in 2.12 (`RecordInstanceFactory`, `ValueConverter`,

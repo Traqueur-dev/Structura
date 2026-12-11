@@ -63,14 +63,9 @@ allprojects {
             options.compilerArgs.add("-Xlint:-removal")
         }
 
-        // A stable module name for JPMS users until the modules declare one themselves
-        val moduleName = when (project.name) {
-            rootProject.name -> "fr.traqueur.structura"
-            else -> "fr.traqueur.structura.${project.name}"
-        }
+        // The modules declare their names in module-info.java; the manifest carries the version
         tasks.named<Jar>("jar") {
             manifest {
-                attributes["Automatic-Module-Name"] = moduleName
                 attributes["Implementation-Version"] = project.version.toString()
             }
         }
@@ -95,8 +90,10 @@ allprojects {
         if (project.name != "example") {
             tasks.withType<Javadoc>().configureEach {
                 (options as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
-                // The internal packages are not part of the API: the published Javadoc leaves them out
-                exclude("**/internal/**")
+                // The internal packages are not part of the API: the published Javadoc leaves them out. Javadoc
+                // runs on the classpath for that, the internal classes being found among the compiled ones
+                modularity.inferModulePath.set(false)
+                exclude("module-info.java", "**/internal/**")
             }
 
             // Coverage report (build/reports/jacoco), produced after every test run
