@@ -7,7 +7,9 @@ import java.lang.annotation.Target;
 
 /**
  * Describes a component, or a record, for the {@link fr.traqueur.structura.schema.Schema schema}
- * of a configuration: shown as the documentation of the key in an editor's autocompletion.
+ * of a configuration: shown as the documentation of the key in an editor's autocompletion, and written by
+ * {@code structura-writer} as a comment above the key ({@code write}, {@code saveDefault}, and the keys
+ * {@code update} adds).
  *
  * <pre>
  * public record ShopSettings(

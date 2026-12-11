@@ -3,6 +3,7 @@ package fr.traqueur.structura.writers.serializer;
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.annotations.Polymorphic;
 import fr.traqueur.structura.api.Loadable;
+import fr.traqueur.structura.conversion.DurationFormat;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.mapping.Polymorphism;
@@ -10,14 +11,18 @@ import fr.traqueur.structura.references.Reference;
 import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistries;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
+import fr.traqueur.structura.schema.Schema;
+import fr.traqueur.structura.schema.SchemaBuilder;
 import fr.traqueur.structura.types.TypeToken;
 import fr.traqueur.structura.writers.exceptions.StructuraWriterException;
 import fr.traqueur.structura.writers.registries.CustomWriterRegistry;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
 
+import org.yaml.snakeyaml.nodes.Node;
+
+import java.io.StringWriter;
 import java.lang.reflect.*;
-import fr.traqueur.structura.conversion.DurationFormat;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -119,7 +124,42 @@ public class LoadableSerializer {
      */
     public String toYaml(Loadable config) {
         Objects.requireNonNull(config, "config cannot be null");
-        return dump(toMap(config, ""));
+        Map<String, Object> data = toMap(config, "");
+        DumperOptions options = commentedOptions();
+        Yaml yaml = new Yaml(options);
+        Node root = yaml.represent(data);
+        DescriptionComments.annotate(root, schemaOf(config.getClass()), node -> true);
+        StringWriter out = new StringWriter();
+        yaml.serialize(root, out);
+        return out.toString();
+    }
+
+    /**
+     * Describes a record with this serializer's polymorphic registries, then the global ones: the keys
+     * it is written with and their descriptions.
+     *
+     * @param type the record
+     * @return its schema
+     */
+    public Schema schemaOf(Class<?> type) {
+        return new SchemaBuilder(polymorphicType -> {
+            if (polymorphics != null) {
+                Optional<? extends PolymorphicRegistry<?>> own = polymorphics.find(polymorphicType);
+                if (own.isPresent()) {
+                    return Optional.of(own.get());
+                }
+            }
+            return PolymorphicRegistries.global().find(polymorphicType).map(registry -> registry);
+        }, generic -> false).describe(type);
+    }
+
+    private DumperOptions commentedOptions() {
+        DumperOptions options = new DumperOptions();
+        options.setDefaultFlowStyle(dumperOptions.getDefaultFlowStyle());
+        options.setIndent(dumperOptions.getIndent());
+        options.setExplicitStart(dumperOptions.isExplicitStart());
+        options.setProcessComments(true);
+        return options;
     }
 
     // -------------------------------------------------------------------------
