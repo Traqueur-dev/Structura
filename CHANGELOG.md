@@ -45,9 +45,8 @@ These are warnings for 3.0, which moves the internals out of the API in one go. 
   option (`withValidation`, `collectErrors`, `strictKeys`, `validateNested`, `readers`, `polymorphics`) and
   covers every constructor. In 3.0 the class moves to `fr.traqueur.structura.api`.
 - **The classes that become internal in 3.0**, for removal from the API: `RecordInstanceFactory`,
-  `ValueConverter`, `ReadSession`, `YamlDocument`, `FieldMapper`, `Validator`, `DefaultValueRegistry`,
-  `SchemaBuilder`, and in the writer `LoadableSerializer`, `DocumentUpdater`, `Overrides` and
-  `DefaultInstanceFactory`. They were public only because Structura's own packages needed them. Use
+  `ValueConverter`, `ReadSession`, `YamlDocument`, `FieldMapper`, `Validator`, `SchemaBuilder`, and in the
+  writer `LoadableSerializer`, `DocumentUpdater`, `Overrides` and `DefaultInstanceFactory`. They were public only because Structura's own packages needed them. Use
   `Structura` (`parse`, `load`, `schema`, `write`, `update`...) or `StructuraProcessor` instead; if you rely on
   one of them for something the API does not offer, please open an issue.
 
