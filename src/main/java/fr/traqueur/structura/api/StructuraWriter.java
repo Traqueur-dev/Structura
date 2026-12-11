@@ -20,6 +20,7 @@ public interface StructuraWriter {
      *
      * @param file      destination path
      * @param enumClass enum type implementing {@link Loadable}
+     * @param <E>       the type of the enum
      */
     <E extends Enum<E> & Loadable> void writeEnum(Path file, Class<E> enumClass);
 

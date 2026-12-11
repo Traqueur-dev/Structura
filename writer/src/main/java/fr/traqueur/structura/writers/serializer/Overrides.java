@@ -15,6 +15,8 @@ public final class Overrides {
     }
 
     /**
+     * Computes what a configuration changes from its default.
+     *
      * @param current the configuration, as plain YAML values
      * @param defaults the default it is read over, as plain YAML values
      * @return the keys of {@code current} whose value differs from {@code defaults}, recursively for sections

@@ -40,12 +40,19 @@ public class StructuraException extends RuntimeException {
         OTHER
     }
 
+    /** The category of the error. */
     private final Kind kind;
+    /** The message without its position. */
     private final String detail;
+    /** The path of the value in the document, or null. */
     private String path;
+    /** The name of the document, or null. */
     private String source;
+    /** The line of the error, from 1, or -1 when unknown. */
     private int line = -1;
+    /** The column of the error, from 1, or -1 when unknown. */
     private int column = -1;
+    /** Whether the position is that of the key rather than of its value. */
     private boolean atKey;
 
     /**
@@ -139,49 +146,49 @@ public class StructuraException extends RuntimeException {
     }
 
     /**
-     * @return whether the position of this error is that of the key of its path rather than of its value
+     * {@return whether the position of this error is that of the key of its path rather than of its value}
      */
     public boolean pointsAtKey() {
         return atKey || kind == Kind.UNKNOWN_KEY;
     }
 
     /**
-     * @return the category of this error
+     * {@return the category of this error}
      */
     public Kind kind() {
         return kind;
     }
 
     /**
-     * @return the reason of this error, without its location
+     * {@return the reason of this error, without its location}
      */
     public String detail() {
         return detail;
     }
 
     /**
-     * @return the path of the faulty key in the document ({@code limits.per-day}, {@code offers[2].price}), if known
+     * {@return the path of the faulty key in the document ({@code limits.per-day}, {@code offers[2].price}), if known}
      */
     public Optional<String> path() {
         return Optional.ofNullable(path);
     }
 
     /**
-     * @return the name of the source the faulty value was read from, if known
+     * {@return the name of the source the faulty value was read from, if known}
      */
     public Optional<String> source() {
         return Optional.ofNullable(source);
     }
 
     /**
-     * @return the 1-based line of the faulty value, if known
+     * {@return the 1-based line of the faulty value, if known}
      */
     public OptionalInt line() {
         return line < 0 ? OptionalInt.empty() : OptionalInt.of(line);
     }
 
     /**
-     * @return the 1-based column of the faulty value, if known
+     * {@return the 1-based column of the faulty value, if known}
      */
     public OptionalInt column() {
         return column < 0 ? OptionalInt.empty() : OptionalInt.of(column);

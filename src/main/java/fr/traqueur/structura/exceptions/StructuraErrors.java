@@ -17,9 +17,12 @@ import java.util.List;
  */
 public class StructuraErrors extends StructuraException {
 
+    /** Every error of the document, in the order they were found. */
     private final List<StructuraException> errors;
 
     /**
+     * Groups the errors of one document, the first giving the message and the position.
+     *
      * @param errors the errors, at least one
      */
     public StructuraErrors(List<StructuraException> errors) {
@@ -34,7 +37,7 @@ public class StructuraErrors extends StructuraException {
     }
 
     /**
-     * @return every error of the document, at least one
+     * {@return every error of the document, at least one}
      */
     public List<StructuraException> errors() {
         return errors;

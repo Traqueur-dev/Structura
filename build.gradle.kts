@@ -60,6 +60,13 @@ allprojects {
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             }
         }
+
+        // A published module documents its whole public API: a Javadoc warning fails the build
+        if (project.name != "example") {
+            tasks.withType<Javadoc>().configureEach {
+                (options as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
+            }
+        }
     }
 
     // Centralized groupez publishing repository for any module applying maven-publish

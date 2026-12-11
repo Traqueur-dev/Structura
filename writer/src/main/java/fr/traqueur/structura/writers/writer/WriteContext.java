@@ -13,13 +13,13 @@ import java.lang.reflect.Type;
 public interface WriteContext {
 
     /**
-     * @return the type declared for the value, such as {@code Resolvable<Team>}; the runtime class of
-     *         the value when nothing more precise is declared
+     * {@return the type declared for the value, such as {@code Resolvable<Team>}; the runtime class of
+     *         the value when nothing more precise is declared}
      */
     TypeToken<?> target();
 
     /**
-     * @return the path of the value in the document, such as {@code shop.offers[2].reward}
+     * {@return the path of the value in the document, such as {@code shop.offers[2].reward}}
      */
     String path();
 

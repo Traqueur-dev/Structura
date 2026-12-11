@@ -33,14 +33,14 @@ public final class PolymorphicRegistries {
     }
 
     /**
-     * @return a new, empty set of registries
+     * {@return a new, empty set of registries}
      */
     public static PolymorphicRegistries create() {
         return new PolymorphicRegistries(new ConcurrentHashMap<>());
     }
 
     /**
-     * @return the global set, used by {@link PolymorphicRegistry#create} and {@link PolymorphicRegistry#get}
+     * {@return the global set, used by {@link PolymorphicRegistry#create} and {@link PolymorphicRegistry#get}}
      */
     public static PolymorphicRegistries global() {
         return GLOBAL;
@@ -77,6 +77,8 @@ public final class PolymorphicRegistries {
     }
 
     /**
+     * Looks up the registry of a polymorphic interface.
+     *
      * @param clazz the polymorphic interface
      * @param <T>   the polymorphic interface type
      * @return its registry in this set, if any
@@ -91,6 +93,8 @@ public final class PolymorphicRegistries {
     }
 
     /**
+     * Returns the registry of a polymorphic interface, which must exist.
+     *
      * @param clazz the polymorphic interface
      * @param <T>   the polymorphic interface type
      * @return its registry in this set

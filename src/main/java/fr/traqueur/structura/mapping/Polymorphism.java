@@ -25,6 +25,8 @@ public final class Polymorphism {
     }
 
     /**
+     * Tells whether a type is a polymorphic interface.
+     *
      * @param type a type
      * @return whether it is a polymorphic interface: a {@link Loadable} interface annotated {@link Polymorphic}
      */

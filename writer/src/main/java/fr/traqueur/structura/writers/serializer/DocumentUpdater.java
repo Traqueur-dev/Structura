@@ -38,6 +38,9 @@ import java.util.regex.Pattern;
  */
 public final class DocumentUpdater {
 
+    /** Creates an updater. */
+    public DocumentUpdater() {}
+
     private static final Pattern INDENTED_SEQUENCE = Pattern.compile("(?m)^(\\s*)[^\\s#-][^\\n]*:\\s*\\n(\\s*)- ");
 
     /**

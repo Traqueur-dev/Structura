@@ -11,5 +11,12 @@ import fr.traqueur.structura.writers.exceptions.StructuraWriterException;
 @FunctionalInterface
 public interface Writer<T> {
 
+    /**
+     * Converts a value to a form SnakeYAML can write: a scalar, a {@code List} or a {@code Map}.
+     *
+     * @param value the value to write
+     * @return its YAML-serializable form
+     * @throws StructuraWriterException if the value cannot be written
+     */
     Object write(T value) throws StructuraWriterException;
 }

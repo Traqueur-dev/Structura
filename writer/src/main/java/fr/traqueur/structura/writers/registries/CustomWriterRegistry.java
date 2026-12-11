@@ -49,10 +49,21 @@ public class CustomWriterRegistry {
         return new CustomWriterRegistry();
     }
 
+    /**
+     * {@return the global registry, looked up after the registry of a processor}
+     */
     public static CustomWriterRegistry getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * Registers a writer for a type. It also serves the subclasses and implementations of
+     * {@code type}, so that a writer registered for an interface serves its implementations.
+     *
+     * @param type the type to serialize
+     * @param writer the writer
+     * @param <T> the type to serialize
+     */
     public <T> void register(Class<T> type, Writer<T> writer) {
         writers.put(type, (ContextualWriter<T>) (value, context) -> writer.write(value));
     }
@@ -71,10 +82,22 @@ public class CustomWriterRegistry {
         writers.put(type, writer);
     }
 
+    /**
+     * Removes the writer registered for a type.
+     *
+     * @param type the type
+     * @return whether a writer was registered for it
+     */
     public boolean unregister(Class<?> type) {
         return writers.remove(type) != null;
     }
 
+    /**
+     * Tells whether a writer serves a type, registered for it or for one of its supertypes.
+     *
+     * @param type the type
+     * @return whether a writer serves it
+     */
     public boolean hasWriter(Class<?> type) {
         return find(type) != null;
     }
@@ -109,15 +132,20 @@ public class CustomWriterRegistry {
         return null;
     }
 
+    /** Removes every writer of this registry. */
     public void clear() {
         writers.clear();
     }
 
-    @SuppressWarnings("unchecked")
     /**
      * Attempts to serialize {@code value} using the registered {@link Writer} for {@code type}.
      * Returns {@link Optional#empty()} if no writer is registered for that type.
+     *
+     * @param value the value to serialize
+     * @param type the type declared for the value
+     * @return the serialized form, or empty if no writer serves the type
      */
+    @SuppressWarnings("unchecked")
     public Optional<Object> write(Object value, Class<?> type) {
         return write(value, type, "", (inner, innerType) -> inner);
     }
