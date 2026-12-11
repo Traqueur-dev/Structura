@@ -1,5 +1,6 @@
 package fr.traqueur.structura.registries;
 
+import fr.traqueur.structura.annotations.TypeName;
 import fr.traqueur.structura.api.Loadable;
 import fr.traqueur.structura.exceptions.StructuraException;
 
@@ -71,12 +72,26 @@ public class PolymorphicRegistry<T extends Loadable> {
     private final Map<String, Class<? extends T>> loaders = new LinkedHashMap<>();
 
     /**
-     * Registers a class in the registry using its simple name in lowercase.
-     * This allows for easy retrieval of the class by its name.
+     * Registers a class in the registry under its {@link TypeName @TypeName}, or else its simple name in
+     * lowercase.
      * @param clazz the class to register
      */
     public void register(Class<? extends T> clazz) {
-        this.register(clazz.getSimpleName().toLowerCase(), clazz);
+        if (clazz == null) {
+            throw new StructuraException("Cannot register a null class.");
+        }
+        this.register(nameOf(clazz), clazz);
+    }
+
+    /**
+     * The name a sub-type is known by when no name is given for it.
+     *
+     * @param clazz the sub-type
+     * @return its {@link TypeName @TypeName}, or else its simple name in lowercase
+     */
+    static String nameOf(Class<?> clazz) {
+        TypeName name = clazz.getAnnotation(TypeName.class);
+        return name != null ? name.value() : clazz.getSimpleName().toLowerCase();
     }
 
     /**

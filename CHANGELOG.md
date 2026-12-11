@@ -3,6 +3,19 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## Unreleased
+
+### Added
+
+- **A sealed polymorphic interface needs no registration.** When no registry exists for a sealed
+  `@Polymorphic` interface, its sub-types come from its `permits` clause, sealed sub-interfaces included.
+  Reading, writing, the schema and strict mode all see them. A registry created explicitly, global or per
+  processor, always wins, even when created after a first read. A non-sealed sub-interface, whose
+  implementations cannot be listed, is reported with a message asking for an explicit registration.
+- **`@TypeName`** names a sub-type in the document (`@TypeName("s3") record S3Bucket(...)`). It applies to the
+  sub-types found from `permits` and to `PolymorphicRegistry.register(Class)`; a name passed to
+  `register(String, Class)` wins over it. Without it, the name is the simple name in lowercase, as before.
+
 ## 2.11.2 — A library that stays offline
 
 ### Changed
