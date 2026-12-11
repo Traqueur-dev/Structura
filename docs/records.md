@@ -1,6 +1,6 @@
 # Records and keys
 
-How a record maps to a YAML document: key names, defaults, optional keys, flattening, collections, the value types read without a custom reader, configurable enums and layered sources.
+How a record maps to a YAML document: key names, defaults, optional keys, flattening, collections, the value types read without a custom reader, configurable enums (in short; see [enums.md](enums.md)) and layered sources.
 
 ## Basic Usage
 
@@ -414,41 +414,32 @@ public record ClusterConfig(
 
 ## Configuration Enums
 
-Create enums that can be populated with configuration data:
+An enum that implements `Loadable` takes the values of its fields from a file, one section per constant:
 
 ```java
 public enum DatabaseType implements Loadable {
-    MYSQL, POSTGRESQL, MONGODB;
-    
-    @Options(optional = true) public String driver;
+    MYSQL, POSTGRESQL;
+
+    public String driver;
     @DefaultInt(0) public int defaultPort;
-    @Options(optional = true) public Map<String, String> properties;
 }
 ```
 
 ```yaml
-# database-types.yml
 mysql:
   driver: "com.mysql.cj.jdbc.Driver"
   default-port: 3306
-  properties:
-    useSSL: "true"
-    serverTimezone: "UTC"
 postgresql:
   driver: "org.postgresql.Driver"
   default-port: 5432
-  properties:
-    ssl: "false"
 ```
 
 ```java
-// Populate enum constants
-Structura.parseEnum(yamlContent, DatabaseType.class);
-
-// Use populated enum
+Structura.loadEnum(Path.of("database-types.yml"), DatabaseType.class);
 String mysqlDriver = DatabaseType.MYSQL.driver;
-int postgresPort = DatabaseType.POSTGRESQL.defaultPort;
 ```
+
+[enums.md](enums.md) covers what the file must hold, the short form, errors, reloading and writing the file.
 
 ## Layered Sources (defaults + overrides)
 

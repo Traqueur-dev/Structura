@@ -3,6 +3,20 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## Unreleased
+
+### Fixed
+
+- **A configurable enum whose constants have a body** (`COINS { ... }`) is read, validated and written: its
+  fields were left untouched without an error, and `writeEnum` wrote empty sections.
+- A validation error on a field of a configurable enum names the field and points at its value
+  (`3:10: Value must be at least 0 (member.homes)`), not at the constant.
+
+### Documentation
+
+- [docs/enums.md](docs/enums.md): configurable enums on one page — what the file must hold, the short form,
+  errors, reloading, writing the file and the pitfalls.
+
 ## 3.0.0 — A public API, and nothing else
 
 Structura 3.0 draws the line between what you use and how it works: the internals leave the API, the jars

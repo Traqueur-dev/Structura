@@ -118,6 +118,28 @@ class StructuraWritersTest {
         assertFalse(content.contains("never-default:"), "optional field with no default must be absent");
     }
 
+    public enum Reward implements fr.traqueur.structura.api.Loadable {
+        COINS {
+            @Override
+            public String unit() {
+                return "coins";
+            }
+        };
+
+        public int amount = 50;
+
+        public abstract String unit();
+    }
+
+    @Test
+    void enumConstantWithBodyIsWritten() throws Exception {
+        Path file = tempDir.resolve("rewards.yml");
+
+        Structura.writeEnum(file, Reward.class);
+
+        assertEquals("coins:\n  amount: 50\n", Files.readString(file));
+    }
+
     @Test
     void configurableEnumRoundTrip() throws Exception {
         Path file = tempDir.resolve("databases.yml");
