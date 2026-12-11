@@ -1,11 +1,12 @@
 package fr.traqueur.structura.helpers;
 
-import fr.traqueur.structura.StructuraProcessor;
+import fr.traqueur.structura.api.Structura;
+import fr.traqueur.structura.api.StructuraProcessor;
 import fr.traqueur.structura.api.Loadable;
-import fr.traqueur.structura.conversion.ValueConverter;
+import fr.traqueur.structura.internal.ValueConverter;
 import fr.traqueur.structura.exceptions.StructuraException;
-import fr.traqueur.structura.factory.RecordInstanceFactory;
-import fr.traqueur.structura.mapping.FieldMapper;
+import fr.traqueur.structura.internal.RecordInstanceFactory;
+import fr.traqueur.structura.internal.FieldMapper;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
 
 import java.io.File;
@@ -29,14 +30,14 @@ public final class TestHelpers {
      * Creates a StructuraProcessor with validation enabled.
      */
     public static StructuraProcessor createProcessor() {
-        return new StructuraProcessor(true);
+        return Structura.builder().withValidation(true).build();
     }
 
     /**
      * Creates a StructuraProcessor with validation disabled.
      */
     public static StructuraProcessor createProcessorWithoutValidation() {
-        return new StructuraProcessor(false);
+        return Structura.builder().withValidation(false).build();
     }
 
     // ==================== ValueConverter Creation ====================

@@ -1,9 +1,9 @@
 package fr.traqueur.structura;
 
-import fr.traqueur.structura.conversion.ValueConverter;
+import fr.traqueur.structura.internal.ValueConverter;
 import fr.traqueur.structura.exceptions.StructuraException;
-import fr.traqueur.structura.factory.RecordInstanceFactory;
-import fr.traqueur.structura.mapping.FieldMapper;
+import fr.traqueur.structura.internal.RecordInstanceFactory;
+import fr.traqueur.structura.internal.FieldMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

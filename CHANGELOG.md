@@ -3,6 +3,56 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## 3.0.0 — A public API, and nothing else
+
+Structura 3.0 draws the line between what you use and how it works: the internals leave the API, the jars
+become Java modules that export only the public packages, and SnakeYAML is no longer part of your compile
+classpath. Most code only changes imports. 3.0 is the release with every breaking change at once;
+[MIGRATING.md](MIGRATING.md) lists each of them.
+
+### Added
+
+- **Structura is made of Java modules**: `fr.traqueur.structura` and `fr.traqueur.structura.writer`, the names
+  their jars already declared. They export the API packages only; the internals are reachable by the writer
+  alone. The writer is provided to `Structura` as a service. A modular application opens the packages of its
+  non-public records and of its configurable enums to `fr.traqueur.structura`; on the classpath nothing changes.
+- **`StructuraProcessor` reads files and resources**: `load(Path)`, `load(File)`, `loadFromResource`, `loadEnum`
+  and `loadEnumFromResource`, as `Structura` does, with the settings of the processor (strict keys, collected
+  errors...). Until now a configured processor could only parse text.
+- **`Source.ofResource(Class<?> anchor, String path)`** reads a resource through the class loader of one of your
+  classes. A Minecraft plugin that loads Structura from `libraries` reads the default file of its own jar with
+  `Source.ofResource(MyPlugin.class, "/config.yml")`.
+
+### Changed
+
+- **The internals leave the API.** The classes deprecated in 2.12 (`RecordInstanceFactory`, `ValueConverter`,
+  `ReadSession`, `YamlDocument`, `FieldMapper`, `Validator`, and in the writer `LoadableSerializer`,
+  `DocumentUpdater`, `Overrides`, `DefaultInstanceFactory`) move to `fr.traqueur.structura.internal` and
+  `fr.traqueur.structura.writer.internal`, which the Javadoc leaves out. `SchemaBuilder` becomes
+  package-private: `Schema.describe(type, polymorphics, readers)` replaces it.
+- **The writer's packages are merged into `fr.traqueur.structura.writer`**, its module name:
+  `writers.YamlStructuraWriter`, `writers.registries.CustomWriterRegistry`, `writers.writer.*` and
+  `writers.exceptions.StructuraWriterException` all move there.
+- `Polymorphism` and `UnknownKeys`, documented for tools, move from `mapping` to `schema`.
+- **`StructuraProcessor` moves to `fr.traqueur.structura.api`**, next to `Structura`, and is final. Its
+  constructors, deprecated in 2.12, are no longer public: `Structura.builder()` creates it.
+- **SnakeYAML is a runtime dependency only.** No SnakeYAML type is part of Structura's API: your code no
+  longer compiles against SnakeYAML through Structura. Declare it yourself if you use it directly.
+- **A new README**: what Structura is, installation and the reasons to use it on one screen; the reference moves to
+  [docs/](docs/README.md), one page per subject, with a new page for Minecraft plugins and the validation
+  annotations documented. Every exported package has its own Javadoc overview.
+- [docs/vs-jackson.md](docs/vs-jackson.md) reads the same configuration with Jackson and with Structura, and shows
+  the messages both give for the same mistakes.
+
+### Fixed
+
+- `loadFromResource` decodes the resource as UTF-8 whatever the `file.encoding` of the JVM, as files already were.
+- The build compiles the sources and writes the Javadoc as UTF-8 whatever the locale of the machine.
+
+### Removed
+
+- **`Updater`**, deprecated since 2.11.2, which no longer did anything Structura used.
+
 ## 2.12.0 — On Maven Central, with less to write
 
 Structura moves to Maven Central under `dev.traqueur.structura` (see Changed: one line to update in your

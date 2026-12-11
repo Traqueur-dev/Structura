@@ -1,16 +1,13 @@
 package fr.traqueur.structura.api;
 
-import fr.traqueur.structura.StructuraProcessor;
 import fr.traqueur.structura.exceptions.StructuraException;
-import fr.traqueur.structura.mapping.FieldMapper;
+import fr.traqueur.structura.internal.FieldMapper;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistries;
 import fr.traqueur.structura.schema.Schema;
 
 import java.io.File;
-import java.io.IOException;
 import java.lang.reflect.RecordComponent;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.ServiceLoader;
@@ -203,7 +200,6 @@ public class Structura {
          *
          * @return a new instance of {@link StructuraProcessor}
          */
-        @SuppressWarnings("removal") // the constructor stays, no longer public, in 3.0
         public StructuraProcessor build() {
             return new StructuraProcessor(validateOnParse, collectErrors, strictKeys, readers, polymorphics,
                     validateNested);
@@ -271,59 +267,6 @@ public class Structura {
     }
 
     /**
-     * Reads content from various sources (Path, File, or resource).
-     *
-     * @param source the source to read from (Path, File, or String for resources)
-     * @return the content as a String
-     * @throws IOException if reading fails
-     */
-    private static String readContent(Object source) throws IOException {
-        return switch (source) {
-            case Path path -> Files.readString(path);
-            case File file -> Files.readString(file.toPath());
-            case String resourcePath -> {
-                try (var stream = Structura.class.getResourceAsStream(resourcePath)) {
-                    if (stream == null) {
-                        throw new StructuraException("Resource not found: " + resourcePath);
-                    }
-                    yield new String(stream.readAllBytes());
-                }
-            }
-            default -> throw new IllegalArgumentException("Unsupported source type: " + source.getClass().getName());
-        };
-    }
-
-    /**
-     * Gets a user-friendly name for a source object.
-     *
-     * @param source the source object
-     * @return a descriptive name for error messages
-     */
-    private static String getSourceName(Object source) {
-        return switch (source) {
-            case Path p -> p.toAbsolutePath().toString();
-            case File f -> f.getAbsolutePath();
-            case String s -> s;
-            default -> "unknown";
-        };
-    }
-
-    /**
-     * Gets the name a source is shown under in the position of an error: the path as given.
-     *
-     * @param source the source object
-     * @return its name, such as {@code plugins/shop/config.yml}
-     */
-    private static String getDisplayName(Object source) {
-        return switch (source) {
-            case Path p -> p.toString();
-            case File f -> f.getPath();
-            case String s -> s;
-            default -> null;
-        };
-    }
-
-    /**
      * Parses a YAML content string into an enum of type E.
      *
      * @param yamlContent the YAML content as a string
@@ -377,7 +320,7 @@ public class Structura {
      * @throws StructuraException if there is an error during file reading or parsing
      */
     public static <E extends Enum<E> & Loadable> void loadEnum(Path filePath, Class<E> enumClass) {
-        loadEnumInternal(filePath, enumClass);
+        PROCESSOR.loadEnum(filePath, enumClass);
     }
 
     /**
@@ -389,7 +332,7 @@ public class Structura {
      * @throws StructuraException if there is an error during file reading or parsing
      */
     public static <E extends Enum<E> & Loadable> void loadEnum(File file, Class<E> enumClass) {
-        loadEnumInternal(file, enumClass);
+        PROCESSOR.loadEnum(file, enumClass);
     }
 
     /**
@@ -401,24 +344,7 @@ public class Structura {
      * @throws StructuraException if there is an error during resource reading or parsing
      */
     public static <E extends Enum<E> & Loadable> void loadEnumFromResource(String resourcePath, Class<E> enumClass) {
-        loadEnumInternal(resourcePath, enumClass);
-    }
-
-    /**
-     * Internal implementation for loading enums from various sources.
-     *
-     * @param source the source to load from (Path, File, or String for resources)
-     * @param enumClass the class of the enum to load
-     * @param <E> the type of the enum, which must implement {@link Loadable}
-     * @throws StructuraException if there is an error during reading or parsing
-     */
-    private static <E extends Enum<E> & Loadable> void loadEnumInternal(Object source, Class<E> enumClass) {
-        try {
-            String content = readContent(source);
-            PROCESSOR.parseEnum(content, enumClass, getDisplayName(source));
-        } catch (IOException e) {
-            throw new StructuraException("Unable to read file: " + getSourceName(source), e);
-        }
+        PROCESSOR.loadEnumFromResource(resourcePath, enumClass);
     }
 
     /**
@@ -467,7 +393,7 @@ public class Structura {
      * @throws StructuraException if there is an error during file reading or parsing
      */
     public static <T extends Loadable> T load(Path filePath, Class<T> configClass) {
-        return loadInternal(filePath, configClass);
+        return PROCESSOR.load(filePath, configClass);
     }
 
     /**
@@ -480,7 +406,7 @@ public class Structura {
      * @throws StructuraException if there is an error during file reading or parsing
      */
     public static <T extends Loadable> T load(File file, Class<T> configClass) {
-        return loadInternal(file, configClass);
+        return PROCESSOR.load(file, configClass);
     }
 
     /**
@@ -493,25 +419,7 @@ public class Structura {
      * @throws StructuraException if there is an error during resource reading or parsing
      */
     public static <T extends Loadable> T loadFromResource(String resourcePath, Class<T> configClass) {
-        return loadInternal(resourcePath, configClass);
-    }
-
-    /**
-     * Internal implementation for loading configurations from various sources.
-     *
-     * @param source the source to load from (Path, File, or String for resources)
-     * @param configClass the class of the configuration to load
-     * @param <T> the type of the configuration, which must implement {@link Loadable}
-     * @return an instance of T populated with the parsed data
-     * @throws StructuraException if there is an error during reading or parsing
-     */
-    private static <T extends Loadable> T loadInternal(Object source, Class<T> configClass) {
-        try {
-            String content = readContent(source);
-            return PROCESSOR.parse(content, configClass, getDisplayName(source));
-        } catch (IOException e) {
-            throw new StructuraException("Unable to read file: " + getSourceName(source), e);
-        }
+        return PROCESSOR.loadFromResource(resourcePath, configClass);
     }
 
     // -------------------------------------------------------------------------
