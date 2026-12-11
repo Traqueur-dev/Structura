@@ -64,7 +64,7 @@ public class Structura {
         StructuraWriter writer = WriterHolder.INSTANCE;
         if (writer == null) {
             throw new StructuraException(
-                    "Structura write operations require the 'structura-writers' module on the classpath. " +
+                    "Structura write operations require the 'structura-writer' module on the classpath. " +
                     "Add it as a dependency to use Structura.write() or Structura.saveDefault()."
             );
         }
@@ -346,7 +346,7 @@ public class Structura {
      * <p>The enum counterpart of {@link #saveDefault}: produces a complete,
      * editable default template rather than the enum's current field state.</p>
      *
-     * <p>Requires the {@code structura-writers} module to be present on the classpath.
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.
      * Throws {@link StructuraException} if the module is absent.</p>
      *
      * @param file      destination path
@@ -505,14 +505,14 @@ public class Structura {
     }
 
     // -------------------------------------------------------------------------
-    // Write API  (requires structura-writers on the classpath)
+    // Write API  (requires structura-writer on the classpath)
     // -------------------------------------------------------------------------
 
     /**
      * Serializes {@code config} to YAML and writes it to {@code file}.
      * Creates the file if it does not exist, overwrites it otherwise.
      *
-     * <p>Requires the {@code structura-writers} module to be present on the classpath.
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.
      * Throws {@link StructuraException} if the module is absent.</p>
      *
      * @param file   destination path
@@ -577,7 +577,7 @@ public class Structura {
      * }
      * </pre>
      *
-     * <p>Requires the {@code structura-writers} module to be present on the classpath.
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.
      * Throws {@link StructuraException} if the module is absent.</p>
      *
      * @param file        destination path

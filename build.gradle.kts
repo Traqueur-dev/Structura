@@ -1,5 +1,3 @@
-import java.util.*
-
 plugins {
     id("java-library")
     id("maven-publish")
@@ -27,7 +25,6 @@ allprojects {
     if (project.name != "bom") {
 
         dependencies {
-            testImplementation("org.yaml:snakeyaml:2.6")
             testImplementation("org.junit.jupiter:junit-jupiter:6.1.0")
             // Gradle 9 no longer auto-provisions the JUnit Platform launcher; declare it explicitly.
             testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.0")
@@ -43,6 +40,17 @@ allprojects {
             }
             withSourcesJar()
             withJavadocJar()
+        }
+
+        // A stable module name for JPMS users until the modules declare one themselves
+        val moduleName = when (project.name) {
+            rootProject.name -> "fr.traqueur.structura"
+            else -> "fr.traqueur.structura.${project.name}"
+        }
+        tasks.named<Jar>("jar") {
+            manifest {
+                attributes["Automatic-Module-Name"] = moduleName
+            }
         }
 
         tasks.test {
@@ -89,22 +97,23 @@ dependencies {
     api("org.yaml:snakeyaml:2.6")
 }
 
-// Generates src/main/resources/structura.properties — read at runtime by Updater.getVersion()
-tasks.register("generateVersionProperties") {
+// Generates structura.properties under build/ — read at runtime by Updater.getVersion()
+val generateVersionProperties = tasks.register("generateVersionProperties") {
     // Capture values at configuration time so doLast does not touch `project`
     // (required for the Gradle configuration cache / Gradle 10 compatibility).
-    val propertiesFile = project.file(
-        "src/main/resources/${project.name.lowercase(Locale.getDefault())}.properties"
-    )
+    val outputDir = layout.buildDirectory.dir("generated/resources/version")
     val versionString = project.version.toString()
+    inputs.property("version", versionString)
+    outputs.dir(outputDir)
     doLast {
-        propertiesFile.parentFile?.mkdirs()
-        propertiesFile.writeText("version=$versionString")
+        val file = outputDir.get().file("structura.properties").asFile
+        file.parentFile.mkdirs()
+        file.writeText("version=$versionString")
     }
 }
 
-tasks.processResources {
-    dependsOn("generateVersionProperties")
+sourceSets.main {
+    resources.srcDir(generateVersionProperties)
 }
 
 publishing {
