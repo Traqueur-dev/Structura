@@ -9,6 +9,9 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.Duration;
 import java.util.*;
 
 /**
@@ -77,8 +80,12 @@ public class DefaultInstanceFactory {
         if (type == byte.class    || type == Byte.class)      return (byte) 0;
         if (type == short.class   || type == Short.class)     return (short) 0;
         if (type == char.class    || type == Character.class) return '\0';
+        if (type == BigDecimal.class) return BigDecimal.ZERO;
+        if (type == BigInteger.class) return BigInteger.ZERO;
+        if (type == Duration.class)   return Duration.ZERO;
 
         Options options = parameter.getAnnotation(Options.class);
+        if (type == Optional.class) return Optional.empty();
         if (options != null && options.optional()) return null;
 
         if (type == String.class) return "";

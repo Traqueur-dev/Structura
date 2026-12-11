@@ -20,8 +20,15 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -80,14 +87,20 @@ public final class SchemaBuilder {
         if (hasReader.test(generic) || (generic != raw && hasReader.test(raw))) {
             return new Schema(key, generic, Shape.CUSTOM, required, defaultValue, description);
         }
-        if (raw == String.class || raw == char.class || raw == Character.class) {
+        if (raw == Optional.class) {
+            // Optional<T> reads T; its absence is the empty Optional, so it is never required
+            return of(typeArgument(generic, 0), key, false, defaultValue, description);
+        }
+        if (raw == String.class || raw == char.class || raw == Character.class || raw == Path.class) {
             return new Schema(key, generic, Shape.TEXT, required, defaultValue, description);
         }
         if (raw == int.class || raw == Integer.class || raw == long.class || raw == Long.class
-                || raw == short.class || raw == Short.class || raw == byte.class || raw == Byte.class) {
+                || raw == short.class || raw == Short.class || raw == byte.class || raw == Byte.class
+                || raw == BigInteger.class) {
             return new Schema(key, generic, Shape.INTEGER, required, defaultValue, description);
         }
-        if (raw == double.class || raw == Double.class || raw == float.class || raw == Float.class) {
+        if (raw == double.class || raw == Double.class || raw == float.class || raw == Float.class
+                || raw == BigDecimal.class) {
             return new Schema(key, generic, Shape.NUMBER, required, defaultValue, description);
         }
         if (raw == boolean.class || raw == Boolean.class) {
@@ -98,6 +111,18 @@ public final class SchemaBuilder {
         }
         if (raw == LocalDateTime.class) {
             return new Schema(key, generic, Shape.DATE_TIME, required, defaultValue, description);
+        }
+        if (raw == Instant.class) {
+            return new Schema(key, generic, Shape.INSTANT, required, defaultValue, description);
+        }
+        if (raw == Duration.class) {
+            return new Schema(key, generic, Shape.DURATION, required, defaultValue, description);
+        }
+        if (raw == UUID.class) {
+            return new Schema(key, generic, Shape.UUID, required, defaultValue, description);
+        }
+        if (raw == URI.class) {
+            return new Schema(key, generic, Shape.URI, required, defaultValue, description);
         }
         if (raw.isEnum()) {
             Schema schema = new Schema(key, generic, Shape.ENUM, required,
@@ -191,7 +216,7 @@ public final class SchemaBuilder {
             }
 
             Object defaultValue = defaultValue(parameter);
-            boolean optional = options != null && options.optional();
+            boolean optional = (options != null && options.optional()) || type == Optional.class;
             String key = FieldMapper.keyOf(component);
             Schema property = of(component.getGenericType(), key, !optional && defaultValue == null, defaultValue,
                     description(parameter));

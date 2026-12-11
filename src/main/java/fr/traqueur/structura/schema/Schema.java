@@ -42,11 +42,11 @@ public final class Schema {
         POLYMORPHIC,
         /** An enum, see {@link #enumValues()}. */
         ENUM,
-        /** A text, or a single character. */
+        /** A text, a single character, or a file path. */
         TEXT,
-        /** A whole number. */
+        /** A whole number, {@code BigInteger} included. */
         INTEGER,
-        /** A decimal number. */
+        /** A decimal number, {@code BigDecimal} included. */
         NUMBER,
         /** {@code true} or {@code false}. */
         BOOLEAN,
@@ -54,6 +54,14 @@ public final class Schema {
         DATE,
         /** A date and time, {@code yyyy-MM-ddTHH:mm:ss}. */
         DATE_TIME,
+        /** An instant: a date and time with its offset, {@code 2026-01-05T10:00:00Z}. */
+        INSTANT,
+        /** A duration: {@code 30s}, {@code 5m}, {@code 1h30m}, {@code 2d}, {@code 250ms}, or ISO-8601 {@code PT30S}. */
+        DURATION,
+        /** A UUID, {@code 123e4567-e89b-12d3-a456-426614174000}. */
+        UUID,
+        /** A URI, {@code https://example.com/path}. */
+        URI,
         /** The key of an object resolved through a {@code Reference}. */
         REFERENCE,
         /** A value read by a custom reader: any shape the reader accepts. */
