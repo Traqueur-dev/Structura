@@ -1,5 +1,10 @@
 package fr.traqueur.structura.schema;
 
+import fr.traqueur.structura.registries.CustomReaderRegistry;
+import fr.traqueur.structura.registries.PolymorphicRegistries;
+import fr.traqueur.structura.registries.PolymorphicRegistry;
+import fr.traqueur.structura.types.TypeToken;
+
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -255,6 +260,34 @@ public final class Schema {
      */
     public boolean recursive() {
         return recursive;
+    }
+
+    /**
+     * Describes what a type reads with the given registries, looked up before the global ones: each key as
+     * written in the document, its type, whether it is required, its default and its description, the
+     * sub-types of a polymorphic value, the elements of a list and the values of a map.
+     * {@code Structura.schema(Class)} and {@code StructuraProcessor.schema(Class)} call it with their own.
+     *
+     * @param type         a record implementing Loadable, or an enum implementing Loadable
+     * @param polymorphics polymorphic registries of their own, or null for the global ones only
+     * @param readers      a reader registry of its own, or null for the global one only: a type with a reader is
+     *                     described as {@link Shape#CUSTOM}
+     * @return its schema
+     */
+    public static Schema describe(Class<?> type, PolymorphicRegistries polymorphics, CustomReaderRegistry readers) {
+        return new SchemaBuilder(
+                polymorphicType -> {
+                    if (polymorphics != null) {
+                        Optional<? extends PolymorphicRegistry<?>> own = polymorphics.find(polymorphicType);
+                        if (own.isPresent()) {
+                            return Optional.of(own.get());
+                        }
+                    }
+                    return PolymorphicRegistries.global().find(polymorphicType).map(registry -> registry);
+                },
+                javaType -> (readers != null && readers.hasReader(TypeToken.of(javaType)))
+                        || CustomReaderRegistry.getInstance().hasReader(TypeToken.of(javaType))
+        ).describe(type);
     }
 
     /**

@@ -4,22 +4,19 @@ import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.annotations.Strict;
 import fr.traqueur.structura.api.Loadable;
 import fr.traqueur.structura.api.Source;
-import fr.traqueur.structura.conversion.ReadSession;
-import fr.traqueur.structura.conversion.ValueConverter;
-import fr.traqueur.structura.document.YamlDocument;
+import fr.traqueur.structura.internal.ReadSession;
+import fr.traqueur.structura.internal.ValueConverter;
+import fr.traqueur.structura.internal.YamlDocument;
 import fr.traqueur.structura.exceptions.StructuraErrors;
 import fr.traqueur.structura.exceptions.StructuraException;
-import fr.traqueur.structura.factory.RecordInstanceFactory;
-import fr.traqueur.structura.mapping.FieldMapper;
-import fr.traqueur.structura.mapping.UnknownKeys;
+import fr.traqueur.structura.internal.RecordInstanceFactory;
+import fr.traqueur.structura.internal.FieldMapper;
+import fr.traqueur.structura.schema.UnknownKeys;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
 import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistries;
-import fr.traqueur.structura.registries.PolymorphicRegistry;
 import fr.traqueur.structura.schema.Schema;
-import fr.traqueur.structura.schema.SchemaBuilder;
-import fr.traqueur.structura.types.TypeToken;
-import fr.traqueur.structura.validation.Validator;
+import fr.traqueur.structura.internal.Validator;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -31,7 +28,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -158,19 +154,7 @@ public class StructuraProcessor {
      * @return its schema; {@link Schema#toJsonSchema()} renders it for editors
      */
     public Schema schema(Class<?> type) {
-        return new SchemaBuilder(
-                polymorphicType -> {
-                    if (polymorphics != null) {
-                        Optional<? extends PolymorphicRegistry<?>> own = polymorphics.find(polymorphicType);
-                        if (own.isPresent()) {
-                            return Optional.of(own.get());
-                        }
-                    }
-                    return PolymorphicRegistries.global().find(polymorphicType).map(registry -> registry);
-                },
-                javaType -> (readers != null && readers.hasReader(TypeToken.of(javaType)))
-                        || CustomReaderRegistry.getInstance().hasReader(TypeToken.of(javaType))
-        ).describe(type);
+        return Schema.describe(type, polymorphics, readers);
     }
 
     /**

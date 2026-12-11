@@ -2,10 +2,10 @@ package fr.traqueur.structura.helpers;
 
 import fr.traqueur.structura.StructuraProcessor;
 import fr.traqueur.structura.api.Loadable;
-import fr.traqueur.structura.conversion.ValueConverter;
+import fr.traqueur.structura.internal.ValueConverter;
 import fr.traqueur.structura.exceptions.StructuraException;
-import fr.traqueur.structura.factory.RecordInstanceFactory;
-import fr.traqueur.structura.mapping.FieldMapper;
+import fr.traqueur.structura.internal.RecordInstanceFactory;
+import fr.traqueur.structura.internal.FieldMapper;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
 
 import java.io.File;

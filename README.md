@@ -1119,7 +1119,7 @@ written with the same names the reader reads (`Structura.keyOf`).
 For types the serializer doesn't know natively (e.g. Adventure's `Component`), register a `Writer<T>` — the symmetric counterpart to a custom reader:
 
 ```java
-import fr.traqueur.structura.writers.registries.CustomWriterRegistry;
+import fr.traqueur.structura.writer.CustomWriterRegistry;
 
 CustomWriterRegistry.getInstance().register(
     Component.class,

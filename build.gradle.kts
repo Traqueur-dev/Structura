@@ -95,6 +95,8 @@ allprojects {
         if (project.name != "example") {
             tasks.withType<Javadoc>().configureEach {
                 (options as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
+                // The internal packages are not part of the API: the published Javadoc leaves them out
+                exclude("**/internal/**")
             }
 
             // Coverage report (build/reports/jacoco), produced after every test run

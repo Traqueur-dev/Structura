@@ -3,6 +3,22 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## Unreleased
+
+3.0 is the release with every breaking change at once; [MIGRATING.md](MIGRATING.md) lists each of them.
+
+### Changed
+
+- **The internals leave the API.** The classes deprecated in 2.12 (`RecordInstanceFactory`, `ValueConverter`,
+  `ReadSession`, `YamlDocument`, `FieldMapper`, `Validator`, and in the writer `LoadableSerializer`,
+  `DocumentUpdater`, `Overrides`, `DefaultInstanceFactory`) move to `fr.traqueur.structura.internal` and
+  `fr.traqueur.structura.writer.internal`, which the Javadoc leaves out. `SchemaBuilder` becomes
+  package-private: `Schema.describe(type, polymorphics, readers)` replaces it.
+- **The writer's packages are merged into `fr.traqueur.structura.writer`**, its module name:
+  `writers.YamlStructuraWriter`, `writers.registries.CustomWriterRegistry`, `writers.writer.*` and
+  `writers.exceptions.StructuraWriterException` all move there.
+- `Polymorphism` and `UnknownKeys`, documented for tools, move from `mapping` to `schema`.
+
 ## 2.12.0 — On Maven Central, with less to write
 
 Structura moves to Maven Central under `dev.traqueur.structura` (see Changed: one line to update in your
