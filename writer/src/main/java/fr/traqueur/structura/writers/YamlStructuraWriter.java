@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * SPI implementation of {@link StructuraWriter} provided by the {@code structura-writers} module.
+ * SPI implementation of {@link StructuraWriter} provided by the {@code structura-writer} module.
  *
  * <p>Registered via {@code META-INF/services/fr.traqueur.structura.api.StructuraWriter}
  * so that {@link fr.traqueur.structura.api.Structura} discovers it automatically through

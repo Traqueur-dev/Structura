@@ -1,5 +1,3 @@
-import java.util.*
-
 plugins {
     id("java-library")
     id("maven-publish")
@@ -27,7 +25,6 @@ allprojects {
     if (project.name != "bom") {
 
         dependencies {
-            testImplementation("org.yaml:snakeyaml:2.6")
             testImplementation("org.junit.jupiter:junit-jupiter:6.1.0")
             // Gradle 9 no longer auto-provisions the JUnit Platform launcher; declare it explicitly.
             testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.0")
@@ -45,6 +42,18 @@ allprojects {
             withJavadocJar()
         }
 
+        // A stable module name for JPMS users until the modules declare one themselves
+        val moduleName = when (project.name) {
+            rootProject.name -> "fr.traqueur.structura"
+            else -> "fr.traqueur.structura.${project.name}"
+        }
+        tasks.named<Jar>("jar") {
+            manifest {
+                attributes["Automatic-Module-Name"] = moduleName
+                attributes["Implementation-Version"] = project.version.toString()
+            }
+        }
+
         tasks.test {
             useJUnitPlatform()
             jvmArgs = listOf("-XX:+EnableDynamicAgentLoading")
@@ -58,6 +67,13 @@ allprojects {
                 showStandardStreams = true
                 events("passed", "skipped", "failed", "standardOut", "standardError")
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
+
+        // A published module documents its whole public API: a Javadoc warning fails the build
+        if (project.name != "example") {
+            tasks.withType<Javadoc>().configureEach {
+                (options as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
             }
         }
     }
@@ -87,24 +103,6 @@ allprojects {
 
 dependencies {
     api("org.yaml:snakeyaml:2.6")
-}
-
-// Generates src/main/resources/structura.properties — read at runtime by Updater.getVersion()
-tasks.register("generateVersionProperties") {
-    // Capture values at configuration time so doLast does not touch `project`
-    // (required for the Gradle configuration cache / Gradle 10 compatibility).
-    val propertiesFile = project.file(
-        "src/main/resources/${project.name.lowercase(Locale.getDefault())}.properties"
-    )
-    val versionString = project.version.toString()
-    doLast {
-        propertiesFile.parentFile?.mkdirs()
-        propertiesFile.writeText("version=$versionString")
-    }
-}
-
-tasks.processResources {
-    dependsOn("generateVersionProperties")
 }
 
 publishing {

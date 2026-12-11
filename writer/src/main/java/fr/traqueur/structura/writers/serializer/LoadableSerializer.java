@@ -58,11 +58,14 @@ public class LoadableSerializer {
     private final PolymorphicRegistries polymorphics;
     private final DumperOptions dumperOptions;
 
+    /** Creates a serializer that uses the global registries only. */
     public LoadableSerializer() {
         this(null, null);
     }
 
     /**
+     * Creates a serializer with its own registries.
+     *
      * @param writers this serializer's own writer registry, looked up before the global one, or null
      * @param polymorphics this serializer's own polymorphic registries, looked up before the global ones, or null
      */
@@ -97,7 +100,12 @@ public class LoadableSerializer {
         return toMap(config, "");
     }
 
-    /** Serializes {@code config} to a block-style YAML string. */
+    /**
+     * Serializes {@code config} to a block-style YAML string.
+     *
+     * @param config the configuration
+     * @return its YAML text
+     */
     public String toYaml(Loadable config) {
         Objects.requireNonNull(config, "config cannot be null");
         return dump(toMap(config, ""));
@@ -559,7 +567,13 @@ public class LoadableSerializer {
         return -1;
     }
 
-    /** Serializes all constants of a configurable enum to a block-style YAML string. */
+    /**
+     * Serializes all constants of a configurable enum to a block-style YAML string.
+     *
+     * @param enumClass the class of the enum
+     * @param <E> the type of the enum
+     * @return its YAML text
+     */
     public <E extends Enum<E> & Loadable> String toYamlEnum(Class<E> enumClass) {
         return toYamlEnum(enumClass, false);
     }
@@ -568,6 +582,10 @@ public class LoadableSerializer {
      * Serializes all constants of a configurable enum to a block-style YAML string,
      * filling any {@code null} field from its {@code @Default*} annotation. Enum
      * counterpart of {@code saveDefault} — produces a complete default template.
+     *
+     * @param enumClass the class of the enum
+     * @param <E> the type of the enum
+     * @return its YAML text
      */
     public <E extends Enum<E> & Loadable> String toYamlEnumDefault(Class<E> enumClass) {
         return toYamlEnum(enumClass, true);

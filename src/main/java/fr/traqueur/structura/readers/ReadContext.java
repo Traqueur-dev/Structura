@@ -13,23 +13,23 @@ import java.lang.reflect.Type;
 public interface ReadContext {
 
     /**
-     * @return the value as YAML typed it: an {@code Integer}, {@code Long}, {@code Double},
-     *         {@code Boolean}, {@code String}… or, for a section or a list, a {@code Map} or a {@code List}
+     * {@return the value as YAML typed it: an {@code Integer}, {@code Long}, {@code Double},
+     *         {@code Boolean}, {@code String}… or, for a section or a list, a {@code Map} or a {@code List}}
      */
     Object raw();
 
     /**
-     * @return the text form of the value ({@code "100"} for both {@code 100} and {@code "100"})
+     * {@return the text form of the value ({@code "100"} for both {@code 100} and {@code "100"})}
      */
     String text();
 
     /**
-     * @return the full type requested, such as {@code Resolvable<Integer>} or {@code List<Team>}
+     * {@return the full type requested, such as {@code Resolvable<Integer>} or {@code List<Team>}}
      */
     TypeToken<?> target();
 
     /**
-     * @return the path of the value in the document, such as {@code shop.offers[2].price}
+     * {@return the path of the value in the document, such as {@code shop.offers[2].price}}
      */
     String path();
 

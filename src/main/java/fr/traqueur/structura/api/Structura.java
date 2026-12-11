@@ -1,7 +1,6 @@
 package fr.traqueur.structura.api;
 
 import fr.traqueur.structura.StructuraProcessor;
-import fr.traqueur.structura.Updater;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
@@ -43,10 +42,6 @@ public class Structura {
 
     private static StructuraProcessor PROCESSOR = builder().build();
 
-    static {
-        Updater.checkUpdates();
-    }
-
     /**
      * Lazy, thread-safe holder for the optional {@link StructuraWriter} SPI.
      * The JVM guarantees that the inner class is initialized only once,
@@ -64,7 +59,7 @@ public class Structura {
         StructuraWriter writer = WriterHolder.INSTANCE;
         if (writer == null) {
             throw new StructuraException(
-                    "Structura write operations require the 'structura-writers' module on the classpath. " +
+                    "Structura write operations require the 'structura-writer' module on the classpath. " +
                     "Add it as a dependency to use Structura.write() or Structura.saveDefault()."
             );
         }
@@ -98,6 +93,10 @@ public class Structura {
      * </ul>
      */
     public static class StructuraBuilder {
+
+        /** Creates a builder with the default settings; {@link Structura#builder()} does the same. */
+        public StructuraBuilder() {}
+
         private boolean validateOnParse = true;
         private boolean collectErrors = false;
         private boolean strictKeys = false;
@@ -335,6 +334,16 @@ public class Structura {
         PROCESSOR.parseEnum(yamlContent, enumClass);
     }
 
+    /**
+     * Writes every constant of a configuration enum to a YAML file, replacing its content.
+     *
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.</p>
+     *
+     * @param file      the file to write
+     * @param enumClass the class of the enum
+     * @param <E>       the type of the enum, which must implement {@link Loadable}
+     * @throws StructuraException if the writer module is absent or the file cannot be written
+     */
     public static <E extends Enum<E> & Loadable> void writeEnum(Path file, Class<E> enumClass) {
         requireWriter().writeEnum(file, enumClass);
     }
@@ -346,7 +355,7 @@ public class Structura {
      * <p>The enum counterpart of {@link #saveDefault}: produces a complete,
      * editable default template rather than the enum's current field state.</p>
      *
-     * <p>Requires the {@code structura-writers} module to be present on the classpath.
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.
      * Throws {@link StructuraException} if the module is absent.</p>
      *
      * @param file      destination path
@@ -505,14 +514,14 @@ public class Structura {
     }
 
     // -------------------------------------------------------------------------
-    // Write API  (requires structura-writers on the classpath)
+    // Write API  (requires structura-writer on the classpath)
     // -------------------------------------------------------------------------
 
     /**
      * Serializes {@code config} to YAML and writes it to {@code file}.
      * Creates the file if it does not exist, overwrites it otherwise.
      *
-     * <p>Requires the {@code structura-writers} module to be present on the classpath.
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.
      * Throws {@link StructuraException} if the module is absent.</p>
      *
      * @param file   destination path
@@ -577,7 +586,7 @@ public class Structura {
      * }
      * </pre>
      *
-     * <p>Requires the {@code structura-writers} module to be present on the classpath.
+     * <p>Requires the {@code structura-writer} module to be present on the classpath.
      * Throws {@link StructuraException} if the module is absent.</p>
      *
      * @param file        destination path

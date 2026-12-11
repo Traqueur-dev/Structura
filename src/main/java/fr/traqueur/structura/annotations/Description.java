@@ -22,7 +22,7 @@ import java.lang.annotation.Target;
 public @interface Description {
 
     /**
-     * @return the description
+     * {@return the description}
      */
     String value();
 }

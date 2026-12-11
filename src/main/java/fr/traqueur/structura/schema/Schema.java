@@ -127,123 +127,123 @@ public final class Schema {
     }
 
     /**
-     * @return the key of this value in its section, as written in the document; null for the root,
-     *         an element of a list or a value of a map
+     * {@return the key of this value in its section, as written in the document; null for the root,
+     *         an element of a list or a value of a map}
      */
     public String key() {
         return key;
     }
 
     /**
-     * @return the Java type read, with its type arguments
+     * {@return the Java type read, with its type arguments}
      */
     public Type type() {
         return type;
     }
 
     /**
-     * @return the shape of the value in the document
+     * {@return the shape of the value in the document}
      */
     public Shape shape() {
         return shape;
     }
 
     /**
-     * @return whether the key must be present: not optional and without default value
+     * {@return whether the key must be present: not optional and without default value}
      */
     public boolean required() {
         return required;
     }
 
     /**
-     * @return the default value applied when the key is absent, if any
+     * {@return the default value applied when the key is absent, if any}
      */
     public Optional<Object> defaultValue() {
         return Optional.ofNullable(defaultValue);
     }
 
     /**
-     * @return the description given by {@code @Description} or {@code @Options(description)}, if any
+     * {@return the description given by {@code @Description} or {@code @Options(description)}, if any}
      */
     public Optional<String> description() {
         return Optional.ofNullable(description);
     }
 
     /**
-     * @return for a {@link Shape#SECTION section}, the keys read at its level, inline components flattened
+     * {@return for a {@link Shape#SECTION section}, the keys read at its level, inline components flattened}
      */
     public List<Schema> properties() {
         return List.copyOf(properties);
     }
 
     /**
-     * @return for a section with an inline map, the value of every key no property claims
+     * {@return for a section with an inline map, the value of every key no property claims}
      */
     public Optional<Schema> remaining() {
         return Optional.ofNullable(remaining);
     }
 
     /**
-     * @return for a section read with a simple key component ({@code {lobby: {port: 1}}}), the component
-     *         given by the key; its other properties sit under that key
+     * {@return for a section read with a simple key component ({@code {lobby: {port: 1}}}), the component
+     *         given by the key; its other properties sit under that key}
      */
     public Optional<Schema> keyProperty() {
         return Optional.ofNullable(keyProperty);
     }
 
     /**
-     * @return for a section with a fully inline polymorphic component, that component: its discriminator
-     *         and the keys of the selected sub-type sit in this section
+     * {@return for a section with a fully inline polymorphic component, that component: its discriminator
+     *         and the keys of the selected sub-type sit in this section}
      */
     public Optional<Schema> inlinePolymorphic() {
         return Optional.ofNullable(inlinePolymorphic);
     }
 
     /**
-     * @return for a {@link Shape#LIST list}, its elements
+     * {@return for a {@link Shape#LIST list}, its elements}
      */
     public Optional<Schema> items() {
         return Optional.ofNullable(items);
     }
 
     /**
-     * @return for a {@link Shape#MAP map}, its values
+     * {@return for a {@link Shape#MAP map}, its values}
      */
     public Optional<Schema> values() {
         return Optional.ofNullable(values);
     }
 
     /**
-     * @return for a {@link Shape#POLYMORPHIC polymorphic value}, the key holding the sub-type's name
+     * {@return for a {@link Shape#POLYMORPHIC polymorphic value}, the key holding the sub-type's name}
      */
     public Optional<String> discriminator() {
         return Optional.ofNullable(discriminator);
     }
 
     /**
-     * @return for a polymorphic value, where its discriminator is written
+     * {@return for a polymorphic value, where its discriminator is written}
      */
     public Optional<Discriminator> discriminatorPlacement() {
         return Optional.ofNullable(placement);
     }
 
     /**
-     * @return for a polymorphic value, each registered sub-type by name, sorted; empty when none is registered yet
+     * {@return for a polymorphic value, each registered sub-type by name, sorted; empty when none is registered yet}
      */
     public Map<String, Schema> subtypes() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(subtypes));
     }
 
     /**
-     * @return for an {@link Shape#ENUM enum}, the names of its constants
+     * {@return for an {@link Shape#ENUM enum}, the names of its constants}
      */
     public List<String> enumValues() {
         return List.copyOf(enumValues);
     }
 
     /**
-     * @return whether this section is a record already being described higher in the tree, whose
-     *         properties are therefore not repeated
+     * {@return whether this section is a record already being described higher in the tree, whose
+     *         properties are therefore not repeated}
      */
     public boolean recursive() {
         return recursive;

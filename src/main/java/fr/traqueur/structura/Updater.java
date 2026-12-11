@@ -5,16 +5,20 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.Properties;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
 /**
- * This class is used to check if the plugin is up to date
+ * Checks GitHub for a newer release of Structura.
+ *
+ * <p>Structura no longer calls this on its own: loading the library makes no network request. A
+ * dependency manager (Maven Central, Dependabot, Renovate) is the place to learn about new versions.</p>
+ *
+ * @deprecated a library should not reach the network on its own; this class will be removed in 3.0.0
  */
+@Deprecated(since = "2.11.2", forRemoval = true)
 public class Updater {
 
-    private static final String VERSION_PROPERTY_FILE = "structura.properties";
     private static final URL URL_LATEST_RELEASE;
     private static final Logger LOGGER = Logger.getLogger("Structura");
 
@@ -42,17 +46,11 @@ public class Updater {
     }
 
     /**
-     * Get the version of the plugin
-     * @return The version of the plugin
+     * Get the version of Structura, from the {@code Implementation-Version} of its jar manifest
+     * @return The version of Structura, or null when it does not run from its jar
      */
     public static String getVersion() {
-        Properties prop = new Properties();
-        try {
-            prop.load(Updater.class.getClassLoader().getResourceAsStream(VERSION_PROPERTY_FILE));
-            return prop.getProperty("version");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        return Updater.class.getPackage().getImplementationVersion();
     }
 
     /**
