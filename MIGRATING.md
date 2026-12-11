@@ -33,6 +33,17 @@ becomes `writer.`.
 | `fr.traqueur.structura.mapping.UnknownKeys` | `fr.traqueur.structura.schema.UnknownKeys` |
 | `new SchemaBuilder(polymorphics, hasReader).describe(type)` | `Schema.describe(type, polymorphics, readers)` |
 
+## Modular applications
+
+The jars are now named modules, with the names they already declared (`fr.traqueur.structura`,
+`fr.traqueur.structura.writer`), so `requires` clauses do not change. What changes:
+
+- the internal packages are not exported, so code using them no longer compiles;
+- a record that is not public, and a configurable enum, need their package opened to Structura:
+  `opens my.plugin.config to fr.traqueur.structura;`.
+
+On the classpath, nothing changes.
+
 ## Internals
 
 These classes, deprecated in 2.12, are no longer part of the API. They live in
