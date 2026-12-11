@@ -11,8 +11,11 @@ allprojects {
         if (project.name != "bom")
             plugin("java-library")
         // example is a runnable demo, not a published artifact
-        if (project.name != "example")
+        if (project.name != "example") {
             plugin("maven-publish")
+            if (project.name != "bom")
+                plugin("jacoco")
+        }
     }
 
     // CI override: version becomes the short commit sha when building from the pipeline
@@ -40,6 +43,11 @@ allprojects {
             }
             withSourcesJar()
             withJavadocJar()
+        }
+
+        // Compile against the Java 21 API whatever the JDK running the build (the CI also builds on 25)
+        tasks.withType<JavaCompile>().configureEach {
+            options.release.set(targetJavaVersion)
         }
 
         // A stable module name for JPMS users until the modules declare one themselves
@@ -74,6 +82,17 @@ allprojects {
         if (project.name != "example") {
             tasks.withType<Javadoc>().configureEach {
                 (options as StandardJavadocDocletOptions).addBooleanOption("Werror", true)
+            }
+
+            // Coverage report (build/reports/jacoco), produced after every test run
+            tasks.test {
+                finalizedBy("jacocoTestReport")
+            }
+            tasks.named<JacocoReport>("jacocoTestReport") {
+                reports {
+                    xml.required.set(true)
+                    html.required.set(true)
+                }
             }
         }
     }

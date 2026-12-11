@@ -1,10 +1,10 @@
 name: Build Action
 
+# Publishes to the groupez repository on every push to main and develop.
+# Pull requests are built and tested by ci.yml, without secrets and without publishing.
 on:
   push:
     branches: [ main, develop ]
-  pull_request:
-    types: [ opened, synchronize, reopened ]
   workflow_dispatch:
 
 permissions:
