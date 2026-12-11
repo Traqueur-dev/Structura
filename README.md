@@ -993,6 +993,39 @@ if (!Files.exists(configFile)) {
 }
 ```
 
+#### Descriptions become comments
+
+`write()` and `saveDefault()` write the description of each key (`@Description` or `@Options(description)`)
+as a comment above it, and the record's own `@Description` at the top of the file, so the file a server owner
+opens documents itself:
+
+```java
+@Description("Settings of the shop")
+public record Shop(
+        @Description("Name shown in the menu") @DefaultString("Shop") String name,
+        @Description("Items on one page") @DefaultInt(27) int pageSize,
+        @Description("Where the shop is open") Hours hours
+) implements Loadable {}
+```
+
+```yaml
+# Settings of the shop
+
+# Name shown in the menu
+name: Shop
+
+# Items on one page
+page-size: 27
+
+# Where the shop is open
+hours:
+  # Opening hour, 0-23
+  open: 9
+```
+
+`update()` and `writeOverrides()` document only the keys they add: a key already in the file keeps the comments
+a person wrote, or none.
+
 > **Note:** `saveDefault()` does not check whether the file already exists — guard it yourself as shown above. It also cannot pick a concrete type for **polymorphic** interface fields (there is no default implementation to choose). For configs containing polymorphic fields, build an explicit default instance and use `write()` instead:
 >
 > ```java
@@ -1022,6 +1055,7 @@ The writer is symmetric with the reader — it understands the same feature set:
 - `Duration` — written in the short form (`1h30m`, `250ms`), ISO-8601 when it has none
 - `UUID`, `URI`, `Path` — their text; `BigDecimal`, `BigInteger` — plain numbers
 - `Optional<T>` — its value; an empty one is not written
+- `@Description` / `@Options(description)` — written as a comment above the key
 - Enums — constant name converted to kebab-case
 - `Reference<T>` — serialized back to its key string
 - Lists, Sets, and Maps of any of the above

@@ -96,7 +96,8 @@ public final class YamlStructuraWriter implements StructuraWriter {
         Objects.requireNonNull(file, "file cannot be null");
         Objects.requireNonNull(config, "config cannot be null");
 
-        writeYaml(file, updater.update(readExisting(file), serializer.toData(config)));
+        writeYaml(file, updater.update(readExisting(file), serializer.toData(config),
+                serializer.schemaOf(config.getClass())));
     }
 
     @Override
@@ -110,7 +111,7 @@ public final class YamlStructuraWriter implements StructuraWriter {
         }
 
         Map<String, Object> overrides = Overrides.of(serializer.toData(config), serializer.toData(defaults));
-        writeYaml(file, updater.update(readExisting(file), overrides));
+        writeYaml(file, updater.update(readExisting(file), overrides, serializer.schemaOf(config.getClass())));
     }
 
     private static String readExisting(Path file) {

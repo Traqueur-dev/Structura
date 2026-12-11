@@ -24,6 +24,11 @@ a minor version adds features without breaking existing code.
 - The schema knows these types: `uuid`, `uri` and `date-time` formats in the JSON Schema, a pattern for durations.
 - `saveDefault` writes zero for a `BigDecimal`, a `BigInteger` and a `Duration` without a default annotation.
 
+- **Descriptions are written as comments.** `write()` and `saveDefault()` put the description of each key
+  (`@Description` or `@Options(description)`) in a comment above it, and the record's own description at the
+  top of the file; nested sections, lists, maps and polymorphic sub-types included. `update()` and
+  `writeOverrides()` document only the keys they add, and leave the comments of existing keys alone.
+
 ### Fixed
 
 - **An unquoted date or timestamp is read.** `day: 2026-01-05`, which SnakeYAML turns into a
