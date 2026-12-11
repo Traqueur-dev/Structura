@@ -1039,6 +1039,9 @@ hours:
   open: 9
 ```
 
+`writeEnum()` and `saveDefaultEnum()` document the fields of a configurable enum the same way; a `@Description`
+on a constant is written above it.
+
 `update()` and `writeOverrides()` document only the keys they add: a key already in the file keeps the comments
 a person wrote, or none.
 

@@ -33,7 +33,9 @@ a minor version adds features without breaking existing code.
 
 - **Descriptions are written as comments.** `write()` and `saveDefault()` put the description of each key
   (`@Description` or `@Options(description)`) in a comment above it, and the record's own description at the
-  top of the file; nested sections, lists, maps and polymorphic sub-types included. `update()` and
+  top of the file; nested sections, lists, maps and polymorphic sub-types included. `writeEnum()` and
+  `saveDefaultEnum()` do the same for the fields of a configurable enum, and a `@Description` on a constant
+  is written above it (and shown in the schema). `update()` and
   `writeOverrides()` document only the keys they add, and leave the comments of existing keys alone.
 
 ### Changed
@@ -53,9 +55,10 @@ These are warnings for 3.0, which moves the internals out of the API in one go. 
   covers every constructor. In 3.0 the class moves to `fr.traqueur.structura.api`.
 - **The classes that become internal in 3.0**, for removal from the API: `RecordInstanceFactory`,
   `ValueConverter`, `ReadSession`, `YamlDocument`, `FieldMapper`, `Validator`, `SchemaBuilder`, and in the
-  writer `LoadableSerializer`, `DocumentUpdater`, `Overrides` and `DefaultInstanceFactory`. They were public only because Structura's own packages needed them. Use
-  `Structura` (`parse`, `load`, `schema`, `write`, `update`...) or `StructuraProcessor` instead; if you rely on
-  one of them for something the API does not offer, please open an issue.
+  writer `LoadableSerializer`, `DocumentUpdater`, `Overrides` and `DefaultInstanceFactory`. They were public
+  only because Structura's own packages needed them. Use `Structura` (`parse`, `load`, `schema`, `write`,
+  `update`...) or `StructuraProcessor` instead; if you rely on one of them for something the API does not
+  offer, please open an issue. `DefaultValueRegistry` stays public.
 
 ### Fixed
 

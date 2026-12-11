@@ -98,15 +98,8 @@ public class LoadableSerializer {
         opts.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
         opts.setIndent(2);
         opts.setExplicitStart(false);
+        opts.setProcessComments(true);
         this.dumperOptions = opts;
-    }
-
-    /**
-     * A {@link Yaml} instance is not thread-safe, and a serializer is shared (the global writer is): each
-     * dump gets its own.
-     */
-    private String dump(Object data) {
-        return new Yaml(dumperOptions).dump(data);
     }
 
     /**
@@ -129,11 +122,17 @@ public class LoadableSerializer {
      */
     public String toYaml(Loadable config) {
         Objects.requireNonNull(config, "config cannot be null");
-        Map<String, Object> data = toMap(config, "");
-        DumperOptions options = commentedOptions();
-        Yaml yaml = new Yaml(options);
+        return commented(toMap(config, ""), config.getClass());
+    }
+
+    /**
+     * Dumps data with the description of each key as a comment above it. A {@link Yaml} instance is not
+     * thread-safe, and a serializer is shared (the global writer is): each dump gets its own.
+     */
+    private String commented(Object data, Class<?> type) {
+        Yaml yaml = new Yaml(dumperOptions);
         Node root = yaml.represent(data);
-        DescriptionComments.annotate(root, schemaOf(config.getClass()), node -> true);
+        DescriptionComments.annotate(root, schemaOf(type), node -> true);
         StringWriter out = new StringWriter();
         yaml.serialize(root, out);
         return out.toString();
@@ -156,15 +155,6 @@ public class LoadableSerializer {
             }
             return PolymorphicRegistries.global().find(polymorphicType).map(registry -> registry);
         }, generic -> false).describe(type);
-    }
-
-    private DumperOptions commentedOptions() {
-        DumperOptions options = new DumperOptions();
-        options.setDefaultFlowStyle(dumperOptions.getDefaultFlowStyle());
-        options.setIndent(dumperOptions.getIndent());
-        options.setExplicitStart(dumperOptions.isExplicitStart());
-        options.setProcessComments(true);
-        return options;
     }
 
     // -------------------------------------------------------------------------
@@ -678,7 +668,7 @@ public class LoadableSerializer {
             String key = fieldMapper.convertSnakeCaseToKebabCase(constant.name());
             result.put(key, toEnumFieldsMap(constant, applyDefaults));
         }
-        return dump(result);
+        return commented(result, enumClass);
     }
 
     private Map<String, Object> toEnumFieldsMap(Enum<?> constant, boolean applyDefaults) {
