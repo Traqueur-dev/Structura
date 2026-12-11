@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not read, write or report as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. A small record and YAML that show the problem make it much faster to fix.
+  - type: input
+    id: version
+    attributes:
+      label: Structura version
+      placeholder: "3.0.0"
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java version
+      placeholder: "21"
+  - type: textarea
+    id: records
+    attributes:
+      label: Records
+      description: The records (and registrations) involved
+      render: java
+    validations:
+      required: true
+  - type: textarea
+    id: yaml
+    attributes:
+      label: YAML
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+      description: The message or the value you get, with the stack trace if there is one
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true

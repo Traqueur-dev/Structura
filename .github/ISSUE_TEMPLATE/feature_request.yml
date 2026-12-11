@@ -1,0 +1,21 @@
+name: Feature request
+description: Something Structura could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what gets in the way today
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What it could look like
+      description: The record, the YAML and the API you have in mind
+      render: java
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
