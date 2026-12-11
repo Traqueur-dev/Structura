@@ -2,6 +2,9 @@ package fr.traqueur.structura.writers.factory;
 
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.api.Loadable;
+import fr.traqueur.structura.conversion.ValueConverter;
+import fr.traqueur.structura.factory.RecordInstanceFactory;
+import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.writers.exceptions.StructuraWriterException;
 
@@ -9,12 +12,20 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.Duration;
 import java.util.*;
 
 /**
  * Creates a default instance of a {@link Loadable} record by resolving
  * values from {@code @Default*} annotations and Java zero-values.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.writer.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class DefaultInstanceFactory {
 
     /** Creates a factory. */
@@ -52,11 +63,42 @@ public class DefaultInstanceFactory {
         }
     }
 
+    /**
+     * The default value given by a {@code @Default*} annotation, the text of {@code @Default} converted to the
+     * type as the reader does.
+     *
+     * @param type        the type of the component or field
+     * @param genericType the same, with its type arguments
+     * @param annotations its annotations
+     * @param path        where it is, for the error when the text does not fit the type
+     * @return the default value, or null when no annotation gives one
+     */
+    public static Object annotatedDefault(Class<?> type, Type genericType, List<Annotation> annotations, String path) {
+        Object value = DefaultValueRegistry.getInstance().getDefaultValue(type, annotations);
+        if (value == null || !DefaultValueRegistry.isTextDefault(annotations)) {
+            return value;
+        }
+        return TextConverter.INSTANCE.convert(value, genericType, type, path);
+    }
+
+    /** The reader's conversion, built once: a {@code @Default} text is read as a value of the document. */
+    private static final class TextConverter {
+        private static final ValueConverter INSTANCE = create();
+
+        private static ValueConverter create() {
+            RecordInstanceFactory records = new RecordInstanceFactory(new FieldMapper());
+            ValueConverter converter = new ValueConverter(records);
+            records.setValueConverter(converter);
+            return converter;
+        }
+    }
+
     private Object resolveDefault(RecordComponent component, Parameter parameter) {
         Class<?> type = component.getType();
         List<Annotation> annotations = Arrays.asList(parameter.getAnnotations());
 
-        Object registryDefault = DefaultValueRegistry.getInstance().getDefaultValue(type, annotations);
+        Object registryDefault = annotatedDefault(type, component.getGenericType(), annotations,
+                FieldMapper.keyOf(component));
         if (registryDefault != null) return registryDefault;
 
         if (type.isRecord() && Loadable.class.isAssignableFrom(type)) {
@@ -77,8 +119,12 @@ public class DefaultInstanceFactory {
         if (type == byte.class    || type == Byte.class)      return (byte) 0;
         if (type == short.class   || type == Short.class)     return (short) 0;
         if (type == char.class    || type == Character.class) return '\0';
+        if (type == BigDecimal.class) return BigDecimal.ZERO;
+        if (type == BigInteger.class) return BigInteger.ZERO;
+        if (type == Duration.class)   return Duration.ZERO;
 
         Options options = parameter.getAnnotation(Options.class);
+        if (type == Optional.class) return Optional.empty();
         if (options != null && options.optional()) return null;
 
         if (type == String.class) return "";

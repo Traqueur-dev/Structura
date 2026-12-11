@@ -35,7 +35,11 @@ import java.util.Map;
  * <p>Several documents can be {@link #merge merged} into layers (a default shipped in a jar, then the
  * server's file on top): each node remembers the layer it comes from, so an error names the file and
  * the line of the layer that holds the faulty value.</p>
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public final class YamlDocument {
 
     private final String source;

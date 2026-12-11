@@ -20,8 +20,15 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -36,7 +43,12 @@ import java.util.function.Predicate;
  * Builds the {@link Schema} of a record with the rules the reader applies: the same keys, the same
  * inline flattening, the same polymorphic resolution. Used by {@code Structura.schema(Class)} and
  * {@code StructuraProcessor#schema(Class)}.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Use {@link fr.traqueur.structura.api.Structura#schema(Class)}
+ *             or {@code StructuraProcessor.schema(Class)}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public final class SchemaBuilder {
 
     private final Function<Class<? extends Loadable>, Optional<PolymorphicRegistry<?>>> polymorphics;
@@ -80,14 +92,20 @@ public final class SchemaBuilder {
         if (hasReader.test(generic) || (generic != raw && hasReader.test(raw))) {
             return new Schema(key, generic, Shape.CUSTOM, required, defaultValue, description);
         }
-        if (raw == String.class || raw == char.class || raw == Character.class) {
+        if (raw == Optional.class) {
+            // Optional<T> reads T; its absence is the empty Optional, so it is never required
+            return of(typeArgument(generic, 0), key, false, defaultValue, description);
+        }
+        if (raw == String.class || raw == char.class || raw == Character.class || raw == Path.class) {
             return new Schema(key, generic, Shape.TEXT, required, defaultValue, description);
         }
         if (raw == int.class || raw == Integer.class || raw == long.class || raw == Long.class
-                || raw == short.class || raw == Short.class || raw == byte.class || raw == Byte.class) {
+                || raw == short.class || raw == Short.class || raw == byte.class || raw == Byte.class
+                || raw == BigInteger.class) {
             return new Schema(key, generic, Shape.INTEGER, required, defaultValue, description);
         }
-        if (raw == double.class || raw == Double.class || raw == float.class || raw == Float.class) {
+        if (raw == double.class || raw == Double.class || raw == float.class || raw == Float.class
+                || raw == BigDecimal.class) {
             return new Schema(key, generic, Shape.NUMBER, required, defaultValue, description);
         }
         if (raw == boolean.class || raw == Boolean.class) {
@@ -98,6 +116,18 @@ public final class SchemaBuilder {
         }
         if (raw == LocalDateTime.class) {
             return new Schema(key, generic, Shape.DATE_TIME, required, defaultValue, description);
+        }
+        if (raw == Instant.class) {
+            return new Schema(key, generic, Shape.INSTANT, required, defaultValue, description);
+        }
+        if (raw == Duration.class) {
+            return new Schema(key, generic, Shape.DURATION, required, defaultValue, description);
+        }
+        if (raw == UUID.class) {
+            return new Schema(key, generic, Shape.UUID, required, defaultValue, description);
+        }
+        if (raw == URI.class) {
+            return new Schema(key, generic, Shape.URI, required, defaultValue, description);
         }
         if (raw.isEnum()) {
             Schema schema = new Schema(key, generic, Shape.ENUM, required,
@@ -191,7 +221,7 @@ public final class SchemaBuilder {
             }
 
             Object defaultValue = defaultValue(parameter);
-            boolean optional = options != null && options.optional();
+            boolean optional = (options != null && options.optional()) || type == Optional.class;
             String key = FieldMapper.keyOf(component);
             Schema property = of(component.getGenericType(), key, !optional && defaultValue == null, defaultValue,
                     description(parameter));
@@ -234,13 +264,14 @@ public final class SchemaBuilder {
         Schema schema = new Schema(null, enumClass, Shape.SECTION, true, null,
                 describe(enumClass.getAnnotation(Description.class), null));
         for (Object constant : enumClass.getEnumConstants()) {
-            Schema entry = new Schema(FieldMapper.keyOf((Enum<?>) constant), enumClass, Shape.SECTION, true, null, null);
+            Schema entry = new Schema(FieldMapper.keyOf((Enum<?>) constant), enumClass, Shape.SECTION, true, null,
+                    constantDescription((Enum<?>) constant));
             Arrays.stream(enumClass.getDeclaredFields())
                     .filter(field -> !field.isSynthetic() && !field.isEnumConstant()
                             && !java.lang.reflect.Modifier.isStatic(field.getModifiers()))
                     .forEach(field -> {
-                        Object defaultValue = DefaultValueRegistry.getInstance()
-                                .getDefaultValue(field.getType(), List.of(field.getAnnotations()));
+                        Object defaultValue = documented(field.getType(), DefaultValueRegistry.getInstance()
+                                .getDefaultValue(field.getType(), List.of(field.getAnnotations())));
                         Options options = field.getAnnotation(Options.class);
                         boolean optional = options != null && options.optional();
                         entry.properties.add(of(field.getGenericType(), new FieldMapper().getFieldNameFromField(field),
@@ -257,8 +288,45 @@ public final class SchemaBuilder {
             return reference.key();
         }
         try {
-            return DefaultValueRegistry.getInstance().getDefaultValue(parameter.getType(), List.of(parameter.getAnnotations()));
+            return documented(parameter.getType(),
+                    DefaultValueRegistry.getInstance().getDefaultValue(parameter.getType(), List.of(parameter.getAnnotations())));
         } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * A default as a document shows it. The text of a {@code @Default} stays text ({@code "30s"} for a
+     * duration), except for a number or a boolean, given as one so that a JSON Schema default fits its type.
+     */
+    private static Object documented(Class<?> type, Object value) {
+        if (!(value instanceof String text)) {
+            return value;
+        }
+        String number = text.strip();
+        try {
+            if (type == int.class || type == Integer.class) return Integer.valueOf(number);
+            if (type == long.class || type == Long.class) return Long.valueOf(number);
+            if (type == short.class || type == Short.class) return Short.valueOf(number);
+            if (type == byte.class || type == Byte.class) return Byte.valueOf(number);
+            if (type == double.class || type == Double.class) return Double.valueOf(number);
+            if (type == float.class || type == Float.class) return Float.valueOf(number);
+            if (type == BigInteger.class) return new BigInteger(number);
+            if (type == BigDecimal.class) return new BigDecimal(number);
+        } catch (NumberFormatException e) {
+            return value; // reported by the reader when the key is absent
+        }
+        if ((type == boolean.class || type == Boolean.class)
+                && (text.equalsIgnoreCase("true") || text.equalsIgnoreCase("false"))) {
+            return Boolean.parseBoolean(text);
+        }
+        return value;
+    }
+
+    private static String constantDescription(Enum<?> constant) {
+        try {
+            return description(constant.getDeclaringClass().getField(constant.name()));
+        } catch (NoSuchFieldException e) {
             return null;
         }
     }

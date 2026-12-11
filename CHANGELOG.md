@@ -3,6 +3,87 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## 2.12.0 — On Maven Central, with less to write
+
+Structura moves to Maven Central under `dev.traqueur.structura` (see Changed: one line to update in your
+build, no code change). This release removes boilerplate: sealed interfaces need no registration, the
+common JDK types need no custom reader, `@Default` covers every type read from text, and the files the
+writer produces document themselves.
+
+### Added
+
+#### Polymorphism
+
+- **A sealed polymorphic interface needs no registration.** When no registry exists for a sealed
+  `@Polymorphic` interface, its sub-types come from its `permits` clause, sealed sub-interfaces included.
+  Reading, writing, the schema and strict mode all see them. A registry created explicitly, global or per
+  processor, always wins, even when created after a first read. A non-sealed sub-interface, whose
+  implementations cannot be listed, is reported with a message asking for an explicit registration.
+- **`@TypeName`** names a sub-type in the document (`@TypeName("s3") record S3Bucket(...)`). It applies to the
+  sub-types found from `permits` and to `PolymorphicRegistry.register(Class)`; a name passed to
+  `register(String, Class)` wins over it. Without it, the name is the simple name in lowercase, as before.
+
+#### Types
+
+- **Common JDK types without a custom reader:** `UUID`, `URI`, `Path`, `BigDecimal`, `BigInteger` and
+  `Instant`. Each wrong value says what was expected (`not-a-uuid is not a UUID`).
+- **`Duration`**, written `30s`, `5m`, `1h30m`, `2d`, `250ms` or in ISO-8601 (`PT30S`). A bare number is
+  refused, since its unit would be a guess. The writer uses the short form;
+  `fr.traqueur.structura.types.DurationFormat` parses and formats it.
+- **`Optional<T>` components.** An absent or null key gives `Optional.empty()`, never null, and is not
+  required; a present one is read as `T`. The writer leaves an empty one out.
+- The schema knows these types: `uuid`, `uri` and `date-time` formats in the JSON Schema, a pattern for
+  durations.
+
+#### Defaults
+
+- **`@Default("...")`**, the default of any type read from a single value, written as in the document and
+  read the same way: `@Default("30s") Duration`, `@Default("https://api.example.com") URI`,
+  `@Default("19.90") BigDecimal`, `@Default("2026-01-01") LocalDate`, an enum, or a type with a custom reader
+  of text. A text that does not fit the type is reported at the key. It works on record components and on
+  configurable enum fields, in the schema (a number stays a number in the JSON Schema) and with
+  `saveDefault()`.
+- `saveDefault()` writes zero for a `BigDecimal`, a `BigInteger` and a `Duration` without a default annotation.
+
+#### Writer
+
+- **Descriptions are written as comments.** `write()` and `saveDefault()` put the description of each key
+  (`@Description` or `@Options(description)`) in a comment above it, and the record's own description at the
+  top of the file; nested sections, lists, maps and polymorphic sub-types included. `writeEnum()` and
+  `saveDefaultEnum()` do the same for the fields of a configurable enum, and a `@Description` on a constant
+  is written above it (and shown in the schema). `update()` and `writeOverrides()` document only the keys
+  they add, and leave the comments of existing keys alone.
+- The writer quotes a `BigDecimal` that a `double` would not give back exactly (`'19.90'`), so that it reads
+  back digit for digit.
+
+### Changed
+
+- **Structura is on Maven Central, as `dev.traqueur.structura`.** Replace `fr.traqueur.structura` with
+  `dev.traqueur.structura` in your dependencies and use `mavenCentral()`; the groupez repository is no longer
+  needed. Artifact names (`structura-core`, `structura-writer`, `structura-bom`) and Java packages
+  (`fr.traqueur.structura.*`) do not change, so no code changes. Versions up to 2.11.2 stay where they were.
+- Releases are signed and published from version tags; snapshots are no longer published.
+
+### Deprecated
+
+These are warnings for 3.0, which moves the internals out of the API in one go. Nothing changes in 2.12.
+
+- **The public constructors of `StructuraProcessor`**, for removal: use `Structura.builder()`, which names each
+  option (`withValidation`, `collectErrors`, `strictKeys`, `validateNested`, `readers`, `polymorphics`) and
+  covers every constructor. In 3.0 the class moves to `fr.traqueur.structura.api`.
+- **The classes that become internal in 3.0**, for removal from the API: `RecordInstanceFactory`,
+  `ValueConverter`, `ReadSession`, `YamlDocument`, `FieldMapper`, `Validator`, `SchemaBuilder`, and in the
+  writer `LoadableSerializer`, `DocumentUpdater`, `Overrides` and `DefaultInstanceFactory`. They were public
+  only because Structura's own packages needed them. Use `Structura` (`parse`, `load`, `schema`, `write`,
+  `update`...) or `StructuraProcessor` instead; if you rely on one of them for something the API does not
+  offer, please open an issue. `DefaultValueRegistry` stays public.
+
+### Fixed
+
+- **An unquoted date or timestamp is read.** `day: 2026-01-05`, which SnakeYAML turns into a
+  `java.util.Date`, failed with `Mon Jan 05 ... is not a date`; it now gives a `LocalDate`, a `LocalDateTime`
+  or an `Instant`, in UTC.
+
 ## 2.11.2 — A library that stays offline
 
 ### Changed

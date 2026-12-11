@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ 21, 25 ]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Compiles, runs the tests with coverage, builds the Javadoc (warnings fail) and the example
+      - name: Build
+        run: ./gradlew build
+
+      - name: Coverage summary
+        if: matrix.java == 21
+        run: |
+          for report in build/reports/jacoco/test/jacocoTestReport.xml writer/build/reports/jacoco/test/jacocoTestReport.xml; do
+            module=$([ "${report%%/*}" = writer ] && echo structura-writer || echo structura-core)
+            python3 - "$report" "$module" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          counters = {c.get("type"): c for c in root.findall("counter")}
+          def pct(kind):
+              c = counters[kind]
+              missed, covered = int(c.get("missed")), int(c.get("covered"))
+              return 100 * covered / (missed + covered)
+          print(f"**{sys.argv[2]}**: {pct('LINE'):.1f}% of lines, {pct('BRANCH'):.1f}% of branches covered\n")
+          PY
+          done
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-jdk${{ matrix.java }}
+          path: |
+            build/reports/
+            writer/build/reports/
+          if-no-files-found: ignore

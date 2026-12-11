@@ -3,20 +3,32 @@ package fr.traqueur.structura.writers.serializer;
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.annotations.Polymorphic;
 import fr.traqueur.structura.api.Loadable;
+import fr.traqueur.structura.types.DurationFormat;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.mapping.Polymorphism;
 import fr.traqueur.structura.references.Reference;
-import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistries;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
+import fr.traqueur.structura.schema.Schema;
+import fr.traqueur.structura.schema.SchemaBuilder;
 import fr.traqueur.structura.types.TypeToken;
 import fr.traqueur.structura.writers.exceptions.StructuraWriterException;
+import fr.traqueur.structura.writers.factory.DefaultInstanceFactory;
 import fr.traqueur.structura.writers.registries.CustomWriterRegistry;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
 
+import org.yaml.snakeyaml.nodes.Node;
+
+import java.io.StringWriter;
 import java.lang.reflect.*;
+
+import java.math.BigDecimal;
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -40,14 +52,23 @@ import java.util.*;
  *   <li>{@code @Polymorphic(inline = true)} + {@code @Options(inline = true)} — fully inline:
  *       discriminator and all concrete fields at parent level</li>
  *   <li>{@code @Polymorphic(useKey = true)} — discriminator value becomes the YAML key</li>
- *   <li>{@link java.time.LocalDate} / {@link java.time.LocalDateTime} — ISO-8601 strings</li>
+ *   <li>{@link java.time.LocalDate} / {@link java.time.LocalDateTime} / {@link java.time.Instant} — ISO-8601 strings</li>
+ *   <li>{@link java.time.Duration} — the short form ({@code 1h30m}), ISO-8601 when it has none</li>
+ *   <li>{@link java.util.UUID}, {@link java.net.URI}, {@link java.nio.file.Path} — their text</li>
+ *   <li>{@link java.math.BigDecimal}, {@link java.math.BigInteger} — numbers; a decimal a {@code double} would
+ *       not give back exactly is quoted, so that every digit is read back</li>
+ *   <li>{@link java.util.Optional} — its value; an empty one is not written</li>
  *   <li>{@link java.lang.Enum} — snake_case name converted to kebab-case</li>
  *   <li>{@link fr.traqueur.structura.references.Reference} — serialized as its key string</li>
  * </ul>
  *
  * <p>Custom types can be handled by registering a {@link fr.traqueur.structura.writers.writer.Writer}
  * in {@link CustomWriterRegistry}.</p>
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.writer.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class LoadableSerializer {
 
     private static final DateTimeFormatter DATE_FORMATTER      = DateTimeFormatter.ISO_LOCAL_DATE;
@@ -77,15 +98,8 @@ public class LoadableSerializer {
         opts.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
         opts.setIndent(2);
         opts.setExplicitStart(false);
+        opts.setProcessComments(true);
         this.dumperOptions = opts;
-    }
-
-    /**
-     * A {@link Yaml} instance is not thread-safe, and a serializer is shared (the global writer is): each
-     * dump gets its own.
-     */
-    private String dump(Object data) {
-        return new Yaml(dumperOptions).dump(data);
     }
 
     /**
@@ -108,7 +122,39 @@ public class LoadableSerializer {
      */
     public String toYaml(Loadable config) {
         Objects.requireNonNull(config, "config cannot be null");
-        return dump(toMap(config, ""));
+        return commented(toMap(config, ""), config.getClass());
+    }
+
+    /**
+     * Dumps data with the description of each key as a comment above it. A {@link Yaml} instance is not
+     * thread-safe, and a serializer is shared (the global writer is): each dump gets its own.
+     */
+    private String commented(Object data, Class<?> type) {
+        Yaml yaml = new Yaml(dumperOptions);
+        Node root = yaml.represent(data);
+        DescriptionComments.annotate(root, schemaOf(type), node -> true);
+        StringWriter out = new StringWriter();
+        yaml.serialize(root, out);
+        return out.toString();
+    }
+
+    /**
+     * Describes a record with this serializer's polymorphic registries, then the global ones: the keys
+     * it is written with and their descriptions.
+     *
+     * @param type the record
+     * @return its schema
+     */
+    public Schema schemaOf(Class<?> type) {
+        return new SchemaBuilder(polymorphicType -> {
+            if (polymorphics != null) {
+                Optional<? extends PolymorphicRegistry<?>> own = polymorphics.find(polymorphicType);
+                if (own.isPresent()) {
+                    return Optional.of(own.get());
+                }
+            }
+            return PolymorphicRegistries.global().find(polymorphicType).map(registry -> registry);
+        }, generic -> false).describe(type);
     }
 
     // -------------------------------------------------------------------------
@@ -221,6 +267,10 @@ public class LoadableSerializer {
             }
             return;
         }
+        if (value instanceof Optional<?> optional && optional.isEmpty()) {
+            // An empty Optional<T> is an absent key
+            return;
+        }
 
         // ── @Options(inline = true) ──────────────────────────────────────────
         if (isInline) {
@@ -293,6 +343,12 @@ public class LoadableSerializer {
 
         if (value instanceof Reference<?> ref) return ref.key();
 
+        if (value instanceof Optional<?> optional) {
+            Type inner = genericType instanceof ParameterizedType paramType
+                    ? paramType.getActualTypeArguments()[0] : Object.class;
+            return optional.map(present -> serializeValue(present, inner, path)).orElse(null);
+        }
+
         // This serializer's own writers first, then the global ones
         for (CustomWriterRegistry registry : writerRegistries()) {
             Optional<Object> custom = registry.write(value, genericType, path,
@@ -312,6 +368,16 @@ public class LoadableSerializer {
         if (value instanceof Enum<?> e)        return fieldMapper.convertSnakeCaseToKebabCase(e.name());
         if (value instanceof LocalDate d)      return d.format(DATE_FORMATTER);
         if (value instanceof LocalDateTime dt) return dt.format(DATE_TIME_FORMATTER);
+        if (value instanceof Instant instant)  return instant.toString();
+        if (value instanceof Duration d)       return DurationFormat.format(d);
+        if (value instanceof UUID || value instanceof URI || value instanceof Path) return value.toString();
+        // SnakeYAML writes a BigDecimal without a fractional part as !!float '1': a whole one is written as an integer
+        if (value instanceof BigDecimal decimal && decimal.scale() <= 0) return decimal.toBigInteger();
+        // SnakeYAML reads an unquoted decimal as a double: one a double does not give back exactly (19.90, or more
+        // digits than a double holds) is quoted, which the reader reads digit for digit
+        if (value instanceof BigDecimal decimal && !decimal.equals(new BigDecimal(Double.toString(decimal.doubleValue())))) {
+            return decimal.toPlainString();
+        }
 
         return value;
     }
@@ -602,7 +668,7 @@ public class LoadableSerializer {
             String key = fieldMapper.convertSnakeCaseToKebabCase(constant.name());
             result.put(key, toEnumFieldsMap(constant, applyDefaults));
         }
-        return dump(result);
+        return commented(result, enumClass);
     }
 
     private Map<String, Object> toEnumFieldsMap(Enum<?> constant, boolean applyDefaults) {
@@ -615,15 +681,16 @@ public class LoadableSerializer {
             try {
                 field.setAccessible(true);
                 Object value = field.get(constant);
+                String key = fieldMapper.getFieldNameFromField(field);
                 if (value == null && applyDefaults) {
-                    value = DefaultValueRegistry.getInstance()
-                            .getDefaultValue(field.getType(), List.of(field.getAnnotations()));
+                    value = DefaultInstanceFactory.annotatedDefault(field.getType(), field.getGenericType(),
+                            List.of(field.getAnnotations()),
+                            join(fieldMapper.convertSnakeCaseToKebabCase(constant.name()), key));
                 }
                 Options options = field.getAnnotation(Options.class);
                 if (value == null && options != null && options.optional()) {
                     continue;
                 }
-                String key = fieldMapper.getFieldNameFromField(field);
                 result.put(key, serializeValue(value, field.getGenericType(),
                         join(fieldMapper.convertSnakeCaseToKebabCase(constant.name()), key)));
             } catch (IllegalAccessException e) {

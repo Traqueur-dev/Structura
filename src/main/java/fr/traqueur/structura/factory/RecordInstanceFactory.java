@@ -9,6 +9,7 @@ import fr.traqueur.structura.conversion.ValueConverter;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.mapping.Polymorphism;
+import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.mapping.UnknownKeys;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
 
@@ -32,7 +33,11 @@ import java.util.function.Supplier;
 /**
  * RecordInstanceFactory is responsible for creating Java record instances
  * from YAML data. It handles key mapping and constructor argument building.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class RecordInstanceFactory {
 
     private final FieldMapper fieldMapper;
@@ -174,7 +179,13 @@ public class RecordInstanceFactory {
                 } else {
                     String fieldName = fieldMapper.getEffectiveFieldName(parameter, component.getName());
                     String path = fieldMapper.buildPath(entryPath, fieldName);
-                    args[i] = resolveOrReport(() -> fieldMapper.getDefaultValue(parameter, path, fieldName));
+                    args[i] = resolveOrReport(() -> {
+                        Object defaultValue = fieldMapper.getDefaultValue(parameter, path, fieldName);
+                        boolean text = defaultValue != null
+                                && DefaultValueRegistry.isTextDefault(List.of(parameter.getAnnotations()));
+                        return text ? valueConverter.convert(defaultValue, component.getGenericType(),
+                                component.getType(), path) : defaultValue;
+                    });
                 }
             }
         }
@@ -302,9 +313,11 @@ public class RecordInstanceFactory {
             value = enrichWithFieldNameAsDiscriminator(value, fieldName, component.getType(), fullPath);
         }
 
-        return value != null
-                ? valueConverter.convert(value, component.getGenericType(), component.getType(), fullPath)
-                : null;
+        if (value == null) {
+            // An absent or null Optional<T> is empty, never null
+            return component.getType() == Optional.class ? Optional.empty() : null;
+        }
+        return valueConverter.convert(value, component.getGenericType(), component.getType(), fullPath);
     }
 
     /**

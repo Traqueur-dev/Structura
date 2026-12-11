@@ -11,12 +11,22 @@ import fr.traqueur.structura.references.Reference;
 import fr.traqueur.structura.references.ReferenceRegistry;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
+import fr.traqueur.structura.types.DurationFormat;
 import fr.traqueur.structura.types.TypeToken;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
@@ -25,7 +35,11 @@ import java.util.stream.Collectors;
 /**
  * ValueConverter handles conversion of YAML values to appropriate Java types.
  * It manages conversions for primitives, collections, maps, and records.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class ValueConverter {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
@@ -95,6 +109,13 @@ public class ValueConverter {
             if (customResult.isPresent()) {
                 return customResult.get();
             }
+        }
+
+        // Optional<T>: the value read as T; an absent or null value is Optional.empty(), see RecordInstanceFactory
+        if (rawType == Optional.class) {
+            Type inner = genericType instanceof ParameterizedType optional
+                    ? optional.getActualTypeArguments()[0] : Object.class;
+            return Optional.ofNullable(convert(value, inner, rawClassOf(inner), prefix));
         }
 
         if (rawType.isAssignableFrom(value.getClass()) &&
@@ -387,6 +408,24 @@ public class ValueConverter {
             return convertToEnum(value, targetType);
         }
 
+        // SnakeYAML reads an unquoted 2026-01-05 or 2026-01-05T10:00:00Z as a java.util.Date, in UTC
+        if (value instanceof Date date) {
+            if (targetType == LocalDate.class) {
+                return LocalDate.ofInstant(date.toInstant(), ZoneOffset.UTC);
+            }
+            if (targetType == LocalDateTime.class) {
+                return LocalDateTime.ofInstant(date.toInstant(), ZoneOffset.UTC);
+            }
+            if (targetType == Instant.class) {
+                return date.toInstant();
+            }
+        }
+
+        Object common = convertCommon(value, targetType, prefix);
+        if (common != null) {
+            return common;
+        }
+
         if(targetType == LocalDate.class) {
             try {
                 return LocalDate.parse(value.toString(), DATE_FORMATTER);
@@ -450,6 +489,72 @@ public class ValueConverter {
 
         throw wrongType("Unsupported conversion from " + describe(value) +
                 " to " + targetType.getName(), prefix);
+    }
+
+    /**
+     * Converts to the common JDK value types: {@code UUID}, {@code URI}, {@code Path}, {@code BigDecimal},
+     * {@code BigInteger}, {@code Instant} and {@code Duration}.
+     *
+     * @return the converted value, or null if the target is none of them
+     */
+    private static Object convertCommon(Object value, Class<?> targetType, String prefix) {
+        if (targetType == UUID.class) {
+            try {
+                return UUID.fromString(scalarText(value, prefix));
+            } catch (IllegalArgumentException e) {
+                throw wrongType(describe(value) + " is not a UUID", prefix);
+            }
+        }
+        if (targetType == URI.class) {
+            try {
+                return new URI(scalarText(value, prefix));
+            } catch (URISyntaxException e) {
+                throw wrongType(describe(value) + " is not a URI: " + e.getReason(), prefix);
+            }
+        }
+        if (targetType == Path.class) {
+            try {
+                return Path.of(scalarText(value, prefix));
+            } catch (InvalidPathException e) {
+                throw wrongType(describe(value) + " is not a path: " + e.getReason(), prefix);
+            }
+        }
+        if (targetType == BigDecimal.class) {
+            try {
+                // Through the text, so that 19.99 read as a double stays 19.99
+                return new BigDecimal(scalarText(value, prefix).trim());
+            } catch (NumberFormatException e) {
+                throw wrongType(describe(value) + " is not a number", prefix);
+            }
+        }
+        if (targetType == BigInteger.class) {
+            try {
+                return new BigInteger(scalarText(value, prefix).trim());
+            } catch (NumberFormatException e) {
+                throw wrongType(describe(value) + " is not a whole number", prefix);
+            }
+        }
+        if (targetType == Instant.class) {
+            try {
+                return Instant.parse(scalarText(value, prefix).trim());
+            } catch (DateTimeParseException e) {
+                throw wrongType(describe(value) + " is not an instant (expected an ISO-8601 date and time "
+                        + "with its offset, such as 2026-01-05T10:00:00Z)", prefix);
+            }
+        }
+        if (targetType == Duration.class) {
+            if (value instanceof Number) {
+                throw wrongType(describe(value) + " is not a duration: give it a unit, such as "
+                        + value + "s or " + value + "ms", prefix);
+            }
+            try {
+                return DurationFormat.parse(scalarText(value, prefix));
+            } catch (IllegalArgumentException e) {
+                throw wrongType(describe(value) + " is not a duration (expected 30s, 5m, 1h30m, 2d, 250ms "
+                        + "or ISO-8601 such as PT30S)", prefix);
+            }
+        }
+        return null;
     }
 
     /**

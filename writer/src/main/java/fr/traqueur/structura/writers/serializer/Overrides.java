@@ -8,7 +8,11 @@ import java.util.Objects;
  * What a configuration changes from its default, with the merge rules of layered reading: a section
  * is compared key by key, a list or a single value as a whole. Read as a layer over the default, the
  * result gives back the configuration.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.writer.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public final class Overrides {
 
     private Overrides() {

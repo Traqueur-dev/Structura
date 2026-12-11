@@ -6,8 +6,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation to specify a default boolean value for a parameter or field.
- * This can be used in various contexts where a default boolean value is needed.
+ * The default value of a {@code String} component whose key is absent. For any other type read from text,
+ * such as a {@code Duration} or a {@code UUID}, use {@link Default @Default}.
  */
 @Target({ElementType.PARAMETER, ElementType.FIELD, ElementType.RECORD_COMPONENT})
 @Retention(RetentionPolicy.RUNTIME)

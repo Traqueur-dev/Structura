@@ -17,6 +17,7 @@ https://github.com/user-attachments/assets/2dcaa298-9e4f-4838-9e81-c4cf4b6e0e40
 - 📖 **Custom readers**: TypeToken-based custom type conversion for external libraries (Adventure API, etc.)
 - ✍️ **YAML serialization**: Write records back to YAML with the optional `structura-writer` module (full read/write round-trips)
 - 🔀 **Automatic type conversion**: Smart conversion between compatible types
+- 🧰 **Common JDK types**: `UUID`, `URI`, `Path`, `BigDecimal`, `BigInteger`, `LocalDate`, `LocalDateTime`, `Instant`, `Duration` (`30s`, `1h30m` or ISO-8601) and `Optional<T>` read with no custom reader
 - 🎨 **Kebab-case mapping**: Automatic camelCase ↔ kebab-case field name conversion
 - 📦 **Modular**: Split into `structura-core`, `structura-writer`, and a `structura-bom`; SnakeYAML is the only runtime dependency
 
@@ -24,32 +25,46 @@ https://github.com/user-attachments/assets/2dcaa298-9e4f-4838-9e81-c4cf4b6e0e40
 
 ### Installation
 
-Add Structura to your project:
+Structura is on Maven Central. With Gradle (Kotlin DSL):
 
-```gradle
+```kotlin
 repositories {
-    maven { url = "https://repo.groupez.dev/releases" } // Add Structura repository, replace releases with snapshots if needed
+    mavenCentral()
 }
 
 dependencies {
     // Core (reading YAML). SnakeYAML is pulled in transitively.
-    implementation("fr.traqueur.structura:structura-core:<VERSION>") // Replace <VERSION> with the latest release
+    implementation("dev.traqueur.structura:structura-core:2.12.0")
 
-    // Optional: reverse serialization (writing records back to YAML)
-    implementation("fr.traqueur.structura:structura-writer:<VERSION>")
+    // Optional: writing records back to YAML
+    implementation("dev.traqueur.structura:structura-writer:2.12.0")
 }
+```
+
+With Maven:
+
+```xml
+<dependency>
+    <groupId>dev.traqueur.structura</groupId>
+    <artifactId>structura-core</artifactId>
+    <version>2.12.0</version>
+</dependency>
 ```
 
 Or use the BOM to align module versions:
 
-```gradle
+```kotlin
 dependencies {
-    implementation(platform("fr.traqueur.structura:structura-bom:<VERSION>"))
+    implementation(platform("dev.traqueur.structura:structura-bom:2.12.0"))
 
-    implementation("fr.traqueur.structura:structura-core")
-    implementation("fr.traqueur.structura:structura-writer")
+    implementation("dev.traqueur.structura:structura-core")
+    implementation("dev.traqueur.structura:structura-writer")
 }
 ```
+
+> Up to 2.11.2, Structura was published as `fr.traqueur.structura` on the groupez repository. From 2.12.0 on,
+> it is `dev.traqueur.structura` on Maven Central: only the dependency coordinates change, the Java packages
+> (`fr.traqueur.structura.*`) stay the same.
 
 ### Basic Usage
 
@@ -123,6 +138,22 @@ public record ServerConfig(
     @DefaultDouble(1.5) double retryMultiplier
 ) implements Loadable {}
 ```
+
+`@Default` gives any type read from a single value its default, written as it would be in the file and read the
+same way — durations, UUIDs, URIs, paths, decimals, dates, enums, or a type with a custom reader:
+
+```java
+public record Server(
+    @Default("30s") Duration timeout,
+    @Default("https://api.example.com") URI endpoint,
+    @Default("19.90") BigDecimal price,
+    @Default("2026-01-01") LocalDate since,
+    @Default("info") Level level
+) implements Loadable {}
+```
+
+A text that does not fit the type is reported at the key when it is absent (`'timeout': soon is not a duration`).
+The schema and `saveDefault()` show it as written.
 
 `@DefaultEmpty` makes an absent `List`, `Set`, `Collection` or `Map` empty (and immutable), instead of missing
 or null:
@@ -404,6 +435,18 @@ PolymorphicRegistry.create(DatabaseConfig.class, registry -> {
     registry.register("postgresql", PostgreSQLConfig.class);
     registry.register("mongodb", MongoConfig.class);
 });
+```
+
+A **sealed** interface needs no registration: its sub-types come from its `permits` clause, each under its
+simple name in lowercase, or the name given by `@TypeName`. A registry created explicitly always wins.
+
+```java
+@Polymorphic(key = "type")
+public sealed interface DatabaseConfig extends Loadable permits MySQLConfig, PostgreSQLConfig, MongoConfig {}
+
+@TypeName("mysql") public record MySQLConfig(...) implements DatabaseConfig {}     // type: mysql
+@TypeName("postgresql") public record PostgreSQLConfig(...) implements DatabaseConfig {}
+@TypeName("mongodb") public record MongoConfig(...) implements DatabaseConfig {}
 ```
 
 4. **Use in your configuration**:
@@ -966,6 +1009,42 @@ if (!Files.exists(configFile)) {
 }
 ```
 
+#### Descriptions become comments
+
+`write()` and `saveDefault()` write the description of each key (`@Description` or `@Options(description)`)
+as a comment above it, and the record's own `@Description` at the top of the file, so the file a server owner
+opens documents itself:
+
+```java
+@Description("Settings of the shop")
+public record Shop(
+        @Description("Name shown in the menu") @DefaultString("Shop") String name,
+        @Description("Items on one page") @DefaultInt(27) int pageSize,
+        @Description("Where the shop is open") Hours hours
+) implements Loadable {}
+```
+
+```yaml
+# Settings of the shop
+
+# Name shown in the menu
+name: Shop
+
+# Items on one page
+page-size: 27
+
+# Where the shop is open
+hours:
+  # Opening hour, 0-23
+  open: 9
+```
+
+`writeEnum()` and `saveDefaultEnum()` document the fields of a configurable enum the same way; a `@Description`
+on a constant is written above it.
+
+`update()` and `writeOverrides()` document only the keys they add: a key already in the file keeps the comments
+a person wrote, or none.
+
 > **Note:** `saveDefault()` does not check whether the file already exists — guard it yourself as shown above. It also cannot pick a concrete type for **polymorphic** interface fields (there is no default implementation to choose). For configs containing polymorphic fields, build an explicit default instance and use `write()` instead:
 >
 > ```java
@@ -991,7 +1070,11 @@ The writer is symmetric with the reader — it understands the same feature set:
 - `@Options(optional = true)` — null fields are silently omitted (not written as `null`)
 - `@Options(isKey = true)` — both simple (key becomes the map key) and complex (key sub-record flattened)
 - `@Polymorphic` in all modes — standard, `inline = true`, fully inline, and `useKey = true`
-- `LocalDate` / `LocalDateTime` — written as ISO-8601 strings
+- `LocalDate` / `LocalDateTime` / `Instant` — written as ISO-8601 strings
+- `Duration` — written in the short form (`1h30m`, `250ms`), ISO-8601 when it has none
+- `UUID`, `URI`, `Path` — their text; `BigDecimal`, `BigInteger` — plain numbers
+- `Optional<T>` — its value; an empty one is not written
+- `@Description` / `@Options(description)` — written as a comment above the key
 - Enums — constant name converted to kebab-case
 - `Reference<T>` — serialized back to its key string
 - Lists, Sets, and Maps of any of the above
@@ -1104,6 +1187,31 @@ public record FlexibleConfig(
     @Options(optional = true) @DefaultString("fallback") String optionalWithDefault
 ) implements Loadable {}
 ```
+
+An `Optional<T>` component is optional too, and is never null: an absent or null key gives
+`Optional.empty()`, a present one is read as `T`.
+
+```java
+public record Contact(String name, Optional<String> email, Optional<Duration> retry) implements Loadable {}
+```
+
+### Common Value Types
+
+These JDK types are read without a custom reader, and written back by `structura-writer`:
+
+| Type | YAML | Notes |
+|------|------|-------|
+| `UUID` | `123e4567-e89b-12d3-a456-426614174000` | |
+| `URI` | `https://api.example.com/v1` | |
+| `Path` | `/var/lib/app` | |
+| `BigDecimal` | `19.95` or `"19.90"` | an unquoted decimal goes through a `double`: quote it to keep trailing zeros or more than 15 digits (the writer does) |
+| `BigInteger` | `123456789012345678901234567890` | |
+| `LocalDate` | `2026-01-05` | |
+| `LocalDateTime` | `2026-01-05T10:15:30` | |
+| `Instant` | `2026-01-05T10:15:30Z` | |
+| `Duration` | `30s`, `5m`, `1h30m`, `2d`, `250ms`, `1h 30m`, `PT30S` | units from largest to smallest, each once; a bare number is refused |
+
+The schema describes them too: `format: uuid`, `uri` and `date-time` in the JSON Schema, and a pattern for a duration.
 
 ### Collections
 
@@ -1498,6 +1606,7 @@ Class<? super T> getRawType()
 @DefaultLong(1000L)
 @DefaultDouble(3.14)
 @DefaultBool(true)
+@Default("30s")          // any type read from a single value: Duration, UUID, URI, BigDecimal, LocalDate, enum...
 @DefaultEmpty            // an absent List, Set, Collection or Map is empty
 ```
 

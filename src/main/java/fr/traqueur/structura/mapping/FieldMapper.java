@@ -17,7 +17,11 @@ import java.util.regex.Pattern;
 /**
  * FieldMapper handles field name mapping and key logic.
  * It manages camelCase ↔ kebab-case conversion and @Options annotation processing.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class FieldMapper {
 
     // Pre-compiled patterns for better performance
@@ -309,14 +313,14 @@ public class FieldMapper {
     }
 
     /**
-     * Checks if a parameter is optional (@Options(optional = true)).
+     * Checks if a parameter is optional: {@code @Options(optional = true)}, or declared as {@code Optional<T>}.
      *
      * @param parameter the parameter to check
      * @return true if the parameter is optional
      */
     public boolean isOptional(Parameter parameter) {
-        return parameter.isAnnotationPresent(Options.class) &&
-                parameter.getAnnotation(Options.class).optional();
+        return parameter.getType() == java.util.Optional.class
+                || (parameter.isAnnotationPresent(Options.class) && parameter.getAnnotation(Options.class).optional());
     }
 
     /**

@@ -1,5 +1,6 @@
 package fr.traqueur.structura.writers.serializer;
 
+import fr.traqueur.structura.schema.Schema;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -16,10 +17,13 @@ import org.yaml.snakeyaml.representer.Representer;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,7 +39,11 @@ import java.util.regex.Pattern;
  * <p>Known limits, from SnakeYAML's comment support: the comments attached to a removed key go with it;
  * the spaces before a comment at the end of a line are reduced to one; blank lines are kept where they
  * precede a comment line or a key.</p>
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.writer.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public final class DocumentUpdater {
 
     /** Creates an updater. */
@@ -51,18 +59,62 @@ public final class DocumentUpdater {
      * @return the new text
      */
     public String update(String existing, Map<String, Object> data) {
+        return update(existing, data, null);
+    }
+
+    /**
+     * Rewrites a text with new data, writing the description of each key that is not in the text yet
+     * as a comment above it. A key already in the text keeps the comments a person wrote, or none.
+     *
+     * @param existing the current text, or null / blank when there is none yet
+     * @param data the new content, as plain YAML values (maps, lists, scalars)
+     * @param schema the schema of the record the data comes from, or null for no descriptions
+     * @return the new text
+     */
+    public String update(String existing, Map<String, Object> data, Schema schema) {
         Yaml yaml = yaml(existing);
         if (existing == null || existing.isBlank()) {
-            return data.isEmpty() ? "" : yaml.dump(data);
+            if (data.isEmpty()) {
+                return "";
+            }
+            Node fresh = yaml.represent(data);
+            if (schema != null) {
+                DescriptionComments.annotate(fresh, schema, node -> true);
+            }
+            StringWriter out = new StringWriter();
+            yaml.serialize(fresh, out);
+            return out.toString();
         }
         Node old = yaml.compose(new StringReader(existing));
+        Set<Node> written = Collections.newSetFromMap(new IdentityHashMap<>());
+        collect(old, written);
         Node merged = old == null ? yaml.represent(data) : merge(old, data, yaml);
+        if (schema != null) {
+            DescriptionComments.annotate(merged, schema, node -> !written.contains(node));
+        }
         if (merged instanceof MappingNode mapping && mapping.getValue().isEmpty() && !hasComments(mapping)) {
             return "";
         }
         StringWriter out = new StringWriter();
         yaml.serialize(merged, out);
         return out.toString();
+    }
+
+    /**
+     * Gathers the nodes of the existing text, whose keys keep the comments a person wrote.
+     */
+    private static void collect(Node node, Set<Node> nodes) {
+        if (node == null || !nodes.add(node)) {
+            return;
+        }
+        if (node instanceof MappingNode mapping) {
+            for (NodeTuple tuple : mapping.getValue()) {
+                collect(tuple.getKeyNode(), nodes);
+                collect(tuple.getValueNode(), nodes);
+            }
+        } else if (node instanceof SequenceNode sequence) {
+            sequence.getValue().forEach(item -> collect(item, nodes));
+        }
     }
 
     private Node merge(Node old, Object value, Yaml yaml) {
