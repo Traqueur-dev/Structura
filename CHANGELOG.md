@@ -3,9 +3,12 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
-## Unreleased
+## 3.0.0 — A public API, and nothing else
 
-3.0 is the release with every breaking change at once; [MIGRATING.md](MIGRATING.md) lists each of them.
+Structura 3.0 draws the line between what you use and how it works: the internals leave the API, the jars
+become Java modules that export only the public packages, and SnakeYAML is no longer part of your compile
+classpath. Most code only changes imports. 3.0 is the release with every breaking change at once;
+[MIGRATING.md](MIGRATING.md) lists each of them.
 
 ### Added
 
