@@ -13,6 +13,12 @@ a minor version adds features without breaking existing code.
   their jars already declared. They export the API packages only; the internals are reachable by the writer
   alone. The writer is provided to `Structura` as a service. A modular application opens the packages of its
   non-public records and of its configurable enums to `fr.traqueur.structura`; on the classpath nothing changes.
+- **`StructuraProcessor` reads files and resources**: `load(Path)`, `load(File)`, `loadFromResource`, `loadEnum`
+  and `loadEnumFromResource`, as `Structura` does, with the settings of the processor (strict keys, collected
+  errors...). Until now a configured processor could only parse text.
+- **`Source.ofResource(Class<?> anchor, String path)`** reads a resource through the class loader of one of your
+  classes. A Minecraft plugin that loads Structura from `libraries` reads the default file of its own jar with
+  `Source.ofResource(MyPlugin.class, "/config.yml")`.
 
 ### Changed
 
@@ -29,12 +35,16 @@ a minor version adds features without breaking existing code.
   constructors, deprecated in 2.12, are no longer public: `Structura.builder()` creates it.
 - **SnakeYAML is a runtime dependency only.** No SnakeYAML type is part of Structura's API: your code no
   longer compiles against SnakeYAML through Structura. Declare it yourself if you use it directly.
-
 - **A new README**: what Structura is, installation and the reasons to use it on one screen; the reference moves to
   [docs/](docs/README.md), one page per subject, with a new page for Minecraft plugins and the validation
   annotations documented. Every exported package has its own Javadoc overview.
 - [docs/vs-jackson.md](docs/vs-jackson.md) reads the same configuration with Jackson and with Structura, and shows
   the messages both give for the same mistakes.
+
+### Fixed
+
+- `loadFromResource` decodes the resource as UTF-8 whatever the `file.encoding` of the JVM, as files already were.
+- The build compiles the sources and writes the Javadoc as UTF-8 whatever the locale of the machine.
 
 ### Removed
 
