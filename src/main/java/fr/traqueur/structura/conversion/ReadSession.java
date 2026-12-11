@@ -22,7 +22,11 @@ import java.util.function.Supplier;
  *
  * <p>A session is bound to the reading thread for the duration of a parse; outside of one (a
  * direct call to the converter or the validator), errors are thrown as they always were.</p>
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public final class ReadSession {
 
     private static final ThreadLocal<ReadSession> CURRENT = new ThreadLocal<>();

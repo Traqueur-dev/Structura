@@ -39,7 +39,11 @@ import java.util.regex.Pattern;
  * <p>Known limits, from SnakeYAML's comment support: the comments attached to a removed key go with it;
  * the spaces before a comment at the end of a line are reduced to one; blank lines are kept where they
  * precede a comment line or a key.</p>
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.writer.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public final class DocumentUpdater {
 
     /** Creates an updater. */

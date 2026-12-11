@@ -32,7 +32,11 @@ import java.util.function.Supplier;
 /**
  * RecordInstanceFactory is responsible for creating Java record instances
  * from YAML data. It handles key mapping and constructor argument building.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class RecordInstanceFactory {
 
     private final FieldMapper fieldMapper;

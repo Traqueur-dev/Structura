@@ -3,7 +3,7 @@ package fr.traqueur.structura.writers.serializer;
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.annotations.Polymorphic;
 import fr.traqueur.structura.api.Loadable;
-import fr.traqueur.structura.conversion.DurationFormat;
+import fr.traqueur.structura.types.DurationFormat;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.mapping.Polymorphism;
@@ -63,7 +63,11 @@ import java.util.*;
  *
  * <p>Custom types can be handled by registering a {@link fr.traqueur.structura.writers.writer.Writer}
  * in {@link CustomWriterRegistry}.</p>
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.writer.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class LoadableSerializer {
 
     private static final DateTimeFormatter DATE_FORMATTER      = DateTimeFormatter.ISO_LOCAL_DATE;

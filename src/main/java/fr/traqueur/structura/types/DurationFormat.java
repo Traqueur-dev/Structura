@@ -1,4 +1,4 @@
-package fr.traqueur.structura.conversion;
+package fr.traqueur.structura.types;
 
 import java.time.Duration;
 import java.time.format.DateTimeParseException;

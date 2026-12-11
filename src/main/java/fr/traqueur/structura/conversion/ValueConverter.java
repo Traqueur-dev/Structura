@@ -11,6 +11,7 @@ import fr.traqueur.structura.references.Reference;
 import fr.traqueur.structura.references.ReferenceRegistry;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
+import fr.traqueur.structura.types.DurationFormat;
 import fr.traqueur.structura.types.TypeToken;
 
 import java.lang.reflect.ParameterizedType;
@@ -34,7 +35,11 @@ import java.util.stream.Collectors;
 /**
  * ValueConverter handles conversion of YAML values to appropriate Java types.
  * It manages conversions for primitives, collections, maps, and records.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class ValueConverter {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
