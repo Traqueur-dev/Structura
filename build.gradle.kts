@@ -58,6 +58,9 @@ allprojects {
         // Compile against the Java 21 API whatever the JDK running the build (the CI also builds on 25)
         tasks.withType<JavaCompile>().configureEach {
             options.release.set(targetJavaVersion)
+            // The classes deprecated for 3.0 are still used by Structura itself until they move to internal
+            // packages: their removal warnings are meant for applications, not for this build
+            options.compilerArgs.add("-Xlint:-removal")
         }
 
         // A stable module name for JPMS users until the modules declare one themselves

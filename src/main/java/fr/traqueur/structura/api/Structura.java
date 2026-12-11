@@ -203,6 +203,7 @@ public class Structura {
          *
          * @return a new instance of {@link StructuraProcessor}
          */
+        @SuppressWarnings("removal") // the constructor stays, no longer public, in 3.0
         public StructuraProcessor build() {
             return new StructuraProcessor(validateOnParse, collectErrors, strictKeys, readers, polymorphics,
                     validateNested);

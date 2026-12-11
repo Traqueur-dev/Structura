@@ -16,7 +16,11 @@ import java.util.Map;
  * Validator class for validating instances of records and enums.
  * It checks for various constraints such as min, max, pattern, not empty, and size.
  * The validation is performed recursively for nested settings types.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class Validator {
 
     /**

@@ -2,7 +2,7 @@ package fr.traqueur.structura;
 
 import fr.traqueur.structura.api.Loadable;
 import fr.traqueur.structura.api.Structura;
-import fr.traqueur.structura.conversion.DurationFormat;
+import fr.traqueur.structura.types.DurationFormat;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.schema.Schema;
 import fr.traqueur.structura.schema.Schema.Shape;

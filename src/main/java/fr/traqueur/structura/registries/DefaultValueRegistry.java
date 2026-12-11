@@ -17,7 +17,11 @@ import java.util.function.Function;
  * DefaultValueRegistry is a singleton class that manages default value handlers for various parameter types.
  * It allows the registration of handlers that can extract default values from annotations applied to parameters.
  * This is particularly useful for frameworks that need to provide default values based on annotations.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class DefaultValueRegistry {
 
     /**

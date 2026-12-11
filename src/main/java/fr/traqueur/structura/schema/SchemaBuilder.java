@@ -43,7 +43,12 @@ import java.util.function.Predicate;
  * Builds the {@link Schema} of a record with the rules the reader applies: the same keys, the same
  * inline flattening, the same polymorphic resolution. Used by {@code Structura.schema(Class)} and
  * {@code StructuraProcessor#schema(Class)}.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.internal}
+ *             in 3.0, where it can no longer be used. Use {@link fr.traqueur.structura.api.Structura#schema(Class)}
+ *             or {@code StructuraProcessor.schema(Class)}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public final class SchemaBuilder {
 
     private final Function<Class<? extends Loadable>, Optional<PolymorphicRegistry<?>>> polymorphics;

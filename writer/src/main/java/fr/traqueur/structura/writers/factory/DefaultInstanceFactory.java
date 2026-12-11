@@ -17,7 +17,11 @@ import java.util.*;
 /**
  * Creates a default instance of a {@link Loadable} record by resolving
  * values from {@code @Default*} annotations and Java zero-values.
+ *
+ * @deprecated internal to Structura, not part of its API: it moves to {@code fr.traqueur.structura.writer.internal}
+ *             in 3.0, where it can no longer be used. Go through {@link fr.traqueur.structura.api.Structura}.
  */
+@Deprecated(since = "2.12.0", forRemoval = true)
 public class DefaultInstanceFactory {
 
     /** Creates a factory. */
