@@ -42,9 +42,9 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("dev.traqueur.structura:structura-core:3.0.0")
+    implementation("dev.traqueur.structura:structura-core:3.0.1")
     // Optional: write records back to YAML
-    implementation("dev.traqueur.structura:structura-writer:3.0.0")
+    implementation("dev.traqueur.structura:structura-writer:3.0.1")
 }
 ```
 
@@ -52,8 +52,8 @@ Gradle (Groovy DSL):
 
 ```groovy
 dependencies {
-    implementation 'dev.traqueur.structura:structura-core:3.0.0'
-    implementation 'dev.traqueur.structura:structura-writer:3.0.0'
+    implementation 'dev.traqueur.structura:structura-core:3.0.1'
+    implementation 'dev.traqueur.structura:structura-writer:3.0.1'
 }
 ```
 
@@ -63,12 +63,12 @@ Maven:
 <dependency>
     <groupId>dev.traqueur.structura</groupId>
     <artifactId>structura-core</artifactId>
-    <version>3.0.0</version>
+    <version>3.0.1</version>
 </dependency>
 <dependency>
     <groupId>dev.traqueur.structura</groupId>
     <artifactId>structura-writer</artifactId>
-    <version>3.0.0</version>
+    <version>3.0.1</version>
 </dependency>
 ```
 

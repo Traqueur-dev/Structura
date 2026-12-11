@@ -12,8 +12,8 @@ Structura does not have to be in your jar:
 
 ```yaml
 libraries:
-  - dev.traqueur.structura:structura-core:3.0.0
-  - dev.traqueur.structura:structura-writer:3.0.0
+  - dev.traqueur.structura:structura-core:3.0.1
+  - dev.traqueur.structura:structura-writer:3.0.1
 ```
 
 Declare the same artifacts as `compileOnly` in your build. Structura is then loaded by the library class loader,
@@ -27,8 +27,8 @@ depend on the version the server ships:
 
 ```kotlin
 dependencies {
-    implementation("dev.traqueur.structura:structura-core:3.0.0")
-    implementation("dev.traqueur.structura:structura-writer:3.0.0")
+    implementation("dev.traqueur.structura:structura-core:3.0.1")
+    implementation("dev.traqueur.structura:structura-writer:3.0.1")
 }
 
 tasks.shadowJar {

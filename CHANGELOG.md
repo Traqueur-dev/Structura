@@ -3,7 +3,10 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
-## Unreleased
+## 3.0.1 — Enums with a body
+
+A fix for configurable enums (enums that implement `Loadable`) and a page that documents them. No change to
+the API: replace `3.0.0` with `3.0.1` in your build.
 
 ### Fixed
 
