@@ -10,8 +10,14 @@ import java.util.Scanner;
 import java.util.logging.Logger;
 
 /**
- * This class is used to check if the plugin is up to date
+ * Checks GitHub for a newer release of Structura.
+ *
+ * <p>Structura no longer calls this on its own: loading the library makes no network request. A
+ * dependency manager (Maven Central, Dependabot, Renovate) is the place to learn about new versions.</p>
+ *
+ * @deprecated a library should not reach the network on its own; this class will be removed in 3.0.0
  */
+@Deprecated(since = "2.11.2", forRemoval = true)
 public class Updater {
 
     private static final String VERSION_PROPERTY_FILE = "structura.properties";

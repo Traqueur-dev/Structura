@@ -1,7 +1,6 @@
 package fr.traqueur.structura.api;
 
 import fr.traqueur.structura.StructuraProcessor;
-import fr.traqueur.structura.Updater;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
@@ -42,10 +41,6 @@ import java.util.ServiceLoader;
 public class Structura {
 
     private static StructuraProcessor PROCESSOR = builder().build();
-
-    static {
-        Updater.checkUpdates();
-    }
 
     /**
      * Lazy, thread-safe holder for the optional {@link StructuraWriter} SPI.
