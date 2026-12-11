@@ -58,6 +58,11 @@ allprojects {
         // Compile against the Java 21 API whatever the JDK running the build (the CI also builds on 25)
         tasks.withType<JavaCompile>().configureEach {
             options.release.set(targetJavaVersion)
+            options.encoding = "UTF-8"
+        }
+
+        tasks.withType<Javadoc>().configureEach {
+            options.encoding = "UTF-8"
         }
 
         // The modules declare their names in module-info.java; the manifest carries the version

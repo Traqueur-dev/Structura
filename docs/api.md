@@ -31,6 +31,23 @@ A summary of the entry points. The Javadoc is the complete reference.
 // Name the source in error positions ("shop.yml:3:12: ...")
 <T extends Loadable> T parse(String yamlContent, Class<T> configClass, String sourceName)
 
+// The same reads as Structura, with this processor's settings
+<T extends Loadable> T load(Path file, Class<T> configClass)
+<T extends Loadable> T load(File file, Class<T> configClass)
+<T extends Loadable> T loadFromResource(String resourcePath, Class<T> configClass)
+<E extends Enum<E> & Loadable> void loadEnum(Path file, Class<E> enumClass)
+<E extends Enum<E> & Loadable> void loadEnumFromResource(String resourcePath, Class<E> enumClass)
+
+// Layers, the last one on top
+<T extends Loadable> T parse(List<Source> sources, Class<T> configClass)
+
+// --- Sources ---
+
+Source.of(Path file)                              // shown under its path
+Source.ofResource(String resourcePath)            // Structura's class path, shown as "config.yml (jar)"
+Source.ofResource(Class<?> anchor, String path)   // the class path of your own class
+Source.of(String name, String text)
+
 // --- Writing (requires the structura-writer module) ---
 
 // Serialize a record to YAML and write it (creates parent dirs, overwrites)

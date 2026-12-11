@@ -62,19 +62,50 @@ public record Source(String name, String text) {
     }
 
     /**
-     * Reads a resource of the classpath, shown as {@code path (jar)}.
+     * Reads a resource of Structura's class path, shown as {@code path (jar)}. When Structura is loaded by
+     * another class loader than your code (a Minecraft plugin's {@code libraries}, an application server),
+     * use {@link #ofResource(Class, String)}, which reads through your own class.
      *
      * @param resourcePath the resource path, such as {@code /config.yml}
      * @return the source
      * @throws StructuraException if the resource cannot be found or read
      */
     public static Source ofResource(String resourcePath) {
-        try (InputStream stream = Source.class.getResourceAsStream(resourcePath)) {
+        return ofResource(Source.class, resourcePath);
+    }
+
+    /**
+     * Reads a resource through the class loader of {@code anchor}, shown as {@code path (jar)}:
+     * {@code Source.ofResource(MyPlugin.class, "/config.yml")} finds the file of your jar whichever class
+     * loader loaded Structura. A path without a leading {@code /} is relative to the package of {@code anchor},
+     * as with {@link Class#getResourceAsStream(String)}.
+     *
+     * @param anchor       a class of the jar that holds the resource
+     * @param resourcePath the resource path, such as {@code /config.yml}
+     * @return the source
+     * @throws StructuraException if the resource cannot be found or read
+     */
+    public static Source ofResource(Class<?> anchor, String resourcePath) {
+        String name = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
+        return new Source(name + " (jar)", readResource(anchor, resourcePath));
+    }
+
+    /**
+     * Reads a resource as UTF-8 text.
+     *
+     * @param anchor       the class whose class loader finds the resource
+     * @param resourcePath the resource path
+     * @return its text
+     * @throws StructuraException if the resource cannot be found or read
+     */
+    static String readResource(Class<?> anchor, String resourcePath) {
+        Objects.requireNonNull(anchor, "anchor cannot be null");
+        Objects.requireNonNull(resourcePath, "resourcePath cannot be null");
+        try (InputStream stream = anchor.getResourceAsStream(resourcePath)) {
             if (stream == null) {
                 throw new StructuraException("Resource not found: " + resourcePath);
             }
-            String name = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
-            return new Source(name + " (jar)", new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new StructuraException("Unable to read resource: " + resourcePath, e);
         }

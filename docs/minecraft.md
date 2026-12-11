@@ -17,8 +17,8 @@ libraries:
 ```
 
 Declare the same artifacts as `compileOnly` in your build. Structura is then loaded by the library class loader,
-which does not see your plugin's jar: read the default file of your jar with `plugin.getResource`, not
-`Source.ofResource` (see below).
+which does not see your plugin's jar: read the default file of your jar with
+`Source.ofResource(MyPlugin.class, "/config.yml")`, which goes through your plugin's class loader (see below).
 
 ### Shaded into the plugin
 
@@ -98,22 +98,18 @@ restock: 30m
 ## Defaults shipped in the jar
 
 To keep the full default file in your jar and let the server's file override only what it changes, read both
-as layers. Read the jar's file through your plugin, whose class loader sees it:
+as layers. Read the jar's file through a class of your plugin, whose class loader sees it:
 
 ```java
-String defaults;
-try (InputStream in = getResource("config.yml")) {
-    defaults = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-}
-
 ShopSettings settings = Structura.parse(List.of(
-        Source.of("config.yml (jar)", defaults),
+        Source.ofResource(ShopPlugin.class, "/config.yml"),
         Source.of(getDataFolder().toPath().resolve("config.yml"))
 ), ShopSettings.class);
 ```
 
-An error names the layer it comes from (`config.yml (jar):4:13: ...`). When Structura is shaded into your jar,
-`Source.ofResource("/config.yml")` works as well.
+An error names the layer it comes from (`config.yml (jar):4:13: ...`). This works whether Structura is shaded
+into your jar or loaded from `libraries`; `Source.ofResource("/config.yml")`, which reads through Structura's
+own class loader, finds the file only when Structura is shaded.
 
 ## Adding the keys of a new version
 

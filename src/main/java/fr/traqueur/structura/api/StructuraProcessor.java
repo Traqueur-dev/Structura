@@ -18,15 +18,18 @@ import fr.traqueur.structura.registries.PolymorphicRegistries;
 import fr.traqueur.structura.schema.Schema;
 import fr.traqueur.structura.internal.Validator;
 
+import java.io.File;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -109,6 +112,51 @@ public final class StructuraProcessor {
         validateInput(yamlString, settingsClass);
 
         return parseDocument(document(yamlString, sourceName), settingsClass);
+    }
+
+    /**
+     * Reads a file into a record instance; errors are located in the file, shown under its path as given.
+     *
+     * @param file the YAML file
+     * @param settingsClass the target class (must be a record implementing Loadable)
+     * @param <T> the type of the target class
+     * @return the created instance populated with the file's data
+     * @throws StructuraException if the file cannot be read, or if parsing or validation fails
+     */
+    public <T extends Loadable> T load(Path file, Class<T> settingsClass) {
+        Objects.requireNonNull(file, "file cannot be null");
+        Source source = Source.of(file);
+        return parse(source.text(), settingsClass, source.name());
+    }
+
+    /**
+     * Reads a file into a record instance.
+     *
+     * @param file the YAML file
+     * @param settingsClass the target class (must be a record implementing Loadable)
+     * @param <T> the type of the target class
+     * @return the created instance populated with the file's data
+     * @throws StructuraException if the file cannot be read, or if parsing or validation fails
+     * @see #load(Path, Class)
+     */
+    public <T extends Loadable> T load(File file, Class<T> settingsClass) {
+        Objects.requireNonNull(file, "file cannot be null");
+        return load(file.toPath(), settingsClass);
+    }
+
+    /**
+     * Reads a resource of Structura's class path into a record instance, as UTF-8. When Structura is loaded by
+     * another class loader than your code, read the resource with {@link Source#ofResource(Class, String)} and
+     * {@link #parse(List, Class)}.
+     *
+     * @param resourcePath the resource path, such as {@code /config.yml}
+     * @param settingsClass the target class (must be a record implementing Loadable)
+     * @param <T> the type of the target class
+     * @return the created instance populated with the resource's data
+     * @throws StructuraException if the resource cannot be found or read, or if parsing or validation fails
+     */
+    public <T extends Loadable> T loadFromResource(String resourcePath, Class<T> settingsClass) {
+        return parse(Source.readResource(Source.class, resourcePath), settingsClass, resourcePath);
     }
 
     /**
@@ -274,6 +322,45 @@ public final class StructuraProcessor {
         validateInput(yamlString, enumClass);
 
         parseEnumDocument(document(yamlString, sourceName), enumClass);
+    }
+
+    /**
+     * Reads a file to populate enum constant fields.
+     *
+     * @param file the YAML file
+     * @param enumClass the enum class (must implement Loadable)
+     * @param <E> the type of the enum
+     * @throws StructuraException if the file cannot be read, or if parsing or validation fails
+     */
+    public <E extends Enum<E> & Loadable> void loadEnum(Path file, Class<E> enumClass) {
+        Objects.requireNonNull(file, "file cannot be null");
+        Source source = Source.of(file);
+        parseEnum(source.text(), enumClass, source.name());
+    }
+
+    /**
+     * Reads a file to populate enum constant fields.
+     *
+     * @param file the YAML file
+     * @param enumClass the enum class (must implement Loadable)
+     * @param <E> the type of the enum
+     * @throws StructuraException if the file cannot be read, or if parsing or validation fails
+     */
+    public <E extends Enum<E> & Loadable> void loadEnum(File file, Class<E> enumClass) {
+        Objects.requireNonNull(file, "file cannot be null");
+        loadEnum(file.toPath(), enumClass);
+    }
+
+    /**
+     * Reads a resource of Structura's class path, as UTF-8, to populate enum constant fields.
+     *
+     * @param resourcePath the resource path, such as {@code /ranks.yml}
+     * @param enumClass the enum class (must implement Loadable)
+     * @param <E> the type of the enum
+     * @throws StructuraException if the resource cannot be found or read, or if parsing or validation fails
+     */
+    public <E extends Enum<E> & Loadable> void loadEnumFromResource(String resourcePath, Class<E> enumClass) {
+        parseEnum(Source.readResource(Source.class, resourcePath), enumClass, resourcePath);
     }
 
     /**

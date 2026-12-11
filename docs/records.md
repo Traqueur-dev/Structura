@@ -461,6 +461,9 @@ ShopSettings settings = Structura.parse(List.of(
         Source.of(dataFolder.resolve("config.yml"))   // the server's file
 ), ShopSettings.class);
 
+// when Structura is loaded by another class loader than your code, read through one of your classes
+Source.ofResource(MyPlugin.class, "/config.yml")
+
 // or with explicit names
 processor.parse(List.of(Source.of("config.yml (jar)", defaults), Source.of("config.yml", server)), ShopSettings.class);
 ```
