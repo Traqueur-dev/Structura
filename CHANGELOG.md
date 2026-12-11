@@ -3,7 +3,7 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
-## Unreleased
+## 2.11.2 — A library that stays offline
 
 ### Changed
 
@@ -11,10 +11,22 @@ a minor version adds features without breaking existing code.
   `api.github.com` synchronously, without a timeout, to check for a newer release: a startup blocked
   offline or behind a proxy, a request made on behalf of every application using the library, and a
   warning in its logs. The check is gone; Maven Central, Dependabot or Renovate tell you about new versions.
+- **The jars declare a module name and their version.** `Automatic-Module-Name` is
+  `fr.traqueur.structura` for the core and `fr.traqueur.structura.writer` for the writer, the names the
+  modules will keep. `Implementation-Version` carries the version, which `Updater.getVersion()` now reads:
+  the `structura.properties` resource is gone.
 
 ### Deprecated
 
 - `Updater`, which nothing calls anymore. It will be removed in 3.0.0.
+
+### Fixed
+
+- Messages and Javadoc called the writer module `structura-writers`; it is `structura-writer`.
+- The public API of the core and the writer is fully documented: the 88 Javadoc warnings are fixed, and a
+  new one fails the build. The Javadoc of `CustomWriterRegistry#write(Object, Class)` was not attached to
+  the method and now is.
+- The `example` module builds again: it pinned a beta of the Shadow plugin that no longer resolves.
 
 ## 2.11.1 — An update check that reads versions
 
