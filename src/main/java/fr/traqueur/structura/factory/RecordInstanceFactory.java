@@ -9,6 +9,7 @@ import fr.traqueur.structura.conversion.ValueConverter;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.mapping.Polymorphism;
+import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.mapping.UnknownKeys;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
 
@@ -178,7 +179,13 @@ public class RecordInstanceFactory {
                 } else {
                     String fieldName = fieldMapper.getEffectiveFieldName(parameter, component.getName());
                     String path = fieldMapper.buildPath(entryPath, fieldName);
-                    args[i] = resolveOrReport(() -> fieldMapper.getDefaultValue(parameter, path, fieldName));
+                    args[i] = resolveOrReport(() -> {
+                        Object defaultValue = fieldMapper.getDefaultValue(parameter, path, fieldName);
+                        boolean text = defaultValue != null
+                                && DefaultValueRegistry.isTextDefault(List.of(parameter.getAnnotations()));
+                        return text ? valueConverter.convert(defaultValue, component.getGenericType(),
+                                component.getType(), path) : defaultValue;
+                    });
                 }
             }
         }

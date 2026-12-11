@@ -139,6 +139,22 @@ public record ServerConfig(
 ) implements Loadable {}
 ```
 
+`@Default` gives any type read from a single value its default, written as it would be in the file and read the
+same way — durations, UUIDs, URIs, paths, decimals, dates, enums, or a type with a custom reader:
+
+```java
+public record Server(
+    @Default("30s") Duration timeout,
+    @Default("https://api.example.com") URI endpoint,
+    @Default("19.90") BigDecimal price,
+    @Default("2026-01-01") LocalDate since,
+    @Default("info") Level level
+) implements Loadable {}
+```
+
+A text that does not fit the type is reported at the key when it is absent (`'timeout': soon is not a duration`).
+The schema and `saveDefault()` show it as written.
+
 `@DefaultEmpty` makes an absent `List`, `Set`, `Collection` or `Map` empty (and immutable), instead of missing
 or null:
 
@@ -1188,7 +1204,7 @@ These JDK types are read without a custom reader, and written back by `structura
 | `UUID` | `123e4567-e89b-12d3-a456-426614174000` | |
 | `URI` | `https://api.example.com/v1` | |
 | `Path` | `/var/lib/app` | |
-| `BigDecimal` | `19.95` or `"19.90"` | an unquoted decimal goes through a `double`: quote it to keep trailing zeros or more than 15 digits |
+| `BigDecimal` | `19.95` or `"19.90"` | an unquoted decimal goes through a `double`: quote it to keep trailing zeros or more than 15 digits (the writer does) |
 | `BigInteger` | `123456789012345678901234567890` | |
 | `LocalDate` | `2026-01-05` | |
 | `LocalDateTime` | `2026-01-05T10:15:30` | |
@@ -1590,6 +1606,7 @@ Class<? super T> getRawType()
 @DefaultLong(1000L)
 @DefaultDouble(3.14)
 @DefaultBool(true)
+@Default("30s")          // any type read from a single value: Duration, UUID, URI, BigDecimal, LocalDate, enum...
 @DefaultEmpty            // an absent List, Set, Collection or Map is empty
 ```
 

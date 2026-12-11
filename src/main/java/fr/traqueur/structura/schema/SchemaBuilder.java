@@ -270,8 +270,8 @@ public final class SchemaBuilder {
                     .filter(field -> !field.isSynthetic() && !field.isEnumConstant()
                             && !java.lang.reflect.Modifier.isStatic(field.getModifiers()))
                     .forEach(field -> {
-                        Object defaultValue = DefaultValueRegistry.getInstance()
-                                .getDefaultValue(field.getType(), List.of(field.getAnnotations()));
+                        Object defaultValue = documented(field.getType(), DefaultValueRegistry.getInstance()
+                                .getDefaultValue(field.getType(), List.of(field.getAnnotations())));
                         Options options = field.getAnnotation(Options.class);
                         boolean optional = options != null && options.optional();
                         entry.properties.add(of(field.getGenericType(), new FieldMapper().getFieldNameFromField(field),
@@ -288,10 +288,39 @@ public final class SchemaBuilder {
             return reference.key();
         }
         try {
-            return DefaultValueRegistry.getInstance().getDefaultValue(parameter.getType(), List.of(parameter.getAnnotations()));
+            return documented(parameter.getType(),
+                    DefaultValueRegistry.getInstance().getDefaultValue(parameter.getType(), List.of(parameter.getAnnotations())));
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    /**
+     * A default as a document shows it. The text of a {@code @Default} stays text ({@code "30s"} for a
+     * duration), except for a number or a boolean, given as one so that a JSON Schema default fits its type.
+     */
+    private static Object documented(Class<?> type, Object value) {
+        if (!(value instanceof String text)) {
+            return value;
+        }
+        String number = text.strip();
+        try {
+            if (type == int.class || type == Integer.class) return Integer.valueOf(number);
+            if (type == long.class || type == Long.class) return Long.valueOf(number);
+            if (type == short.class || type == Short.class) return Short.valueOf(number);
+            if (type == byte.class || type == Byte.class) return Byte.valueOf(number);
+            if (type == double.class || type == Double.class) return Double.valueOf(number);
+            if (type == float.class || type == Float.class) return Float.valueOf(number);
+            if (type == BigInteger.class) return new BigInteger(number);
+            if (type == BigDecimal.class) return new BigDecimal(number);
+        } catch (NumberFormatException e) {
+            return value; // reported by the reader when the key is absent
+        }
+        if ((type == boolean.class || type == Boolean.class)
+                && (text.equalsIgnoreCase("true") || text.equalsIgnoreCase("false"))) {
+            return Boolean.parseBoolean(text);
+        }
+        return value;
     }
 
     private static String constantDescription(Enum<?> constant) {

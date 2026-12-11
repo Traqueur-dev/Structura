@@ -8,13 +8,13 @@ import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.mapping.FieldMapper;
 import fr.traqueur.structura.mapping.Polymorphism;
 import fr.traqueur.structura.references.Reference;
-import fr.traqueur.structura.registries.DefaultValueRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistries;
 import fr.traqueur.structura.registries.PolymorphicRegistry;
 import fr.traqueur.structura.schema.Schema;
 import fr.traqueur.structura.schema.SchemaBuilder;
 import fr.traqueur.structura.types.TypeToken;
 import fr.traqueur.structura.writers.exceptions.StructuraWriterException;
+import fr.traqueur.structura.writers.factory.DefaultInstanceFactory;
 import fr.traqueur.structura.writers.registries.CustomWriterRegistry;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -55,7 +55,8 @@ import java.util.*;
  *   <li>{@link java.time.LocalDate} / {@link java.time.LocalDateTime} / {@link java.time.Instant} — ISO-8601 strings</li>
  *   <li>{@link java.time.Duration} — the short form ({@code 1h30m}), ISO-8601 when it has none</li>
  *   <li>{@link java.util.UUID}, {@link java.net.URI}, {@link java.nio.file.Path} — their text</li>
- *   <li>{@link java.math.BigDecimal}, {@link java.math.BigInteger} — plain numbers, every digit kept</li>
+ *   <li>{@link java.math.BigDecimal}, {@link java.math.BigInteger} — numbers; a decimal a {@code double} would
+ *       not give back exactly is quoted, so that every digit is read back</li>
  *   <li>{@link java.util.Optional} — its value; an empty one is not written</li>
  *   <li>{@link java.lang.Enum} — snake_case name converted to kebab-case</li>
  *   <li>{@link fr.traqueur.structura.references.Reference} — serialized as its key string</li>
@@ -372,6 +373,11 @@ public class LoadableSerializer {
         if (value instanceof UUID || value instanceof URI || value instanceof Path) return value.toString();
         // SnakeYAML writes a BigDecimal without a fractional part as !!float '1': a whole one is written as an integer
         if (value instanceof BigDecimal decimal && decimal.scale() <= 0) return decimal.toBigInteger();
+        // SnakeYAML reads an unquoted decimal as a double: one a double does not give back exactly (19.90, or more
+        // digits than a double holds) is quoted, which the reader reads digit for digit
+        if (value instanceof BigDecimal decimal && !decimal.equals(new BigDecimal(Double.toString(decimal.doubleValue())))) {
+            return decimal.toPlainString();
+        }
 
         return value;
     }
@@ -675,15 +681,16 @@ public class LoadableSerializer {
             try {
                 field.setAccessible(true);
                 Object value = field.get(constant);
+                String key = fieldMapper.getFieldNameFromField(field);
                 if (value == null && applyDefaults) {
-                    value = DefaultValueRegistry.getInstance()
-                            .getDefaultValue(field.getType(), List.of(field.getAnnotations()));
+                    value = DefaultInstanceFactory.annotatedDefault(field.getType(), field.getGenericType(),
+                            List.of(field.getAnnotations()),
+                            join(fieldMapper.convertSnakeCaseToKebabCase(constant.name()), key));
                 }
                 Options options = field.getAnnotation(Options.class);
                 if (value == null && options != null && options.optional()) {
                     continue;
                 }
-                String key = fieldMapper.getFieldNameFromField(field);
                 result.put(key, serializeValue(value, field.getGenericType(),
                         join(fieldMapper.convertSnakeCaseToKebabCase(constant.name()), key)));
             } catch (IllegalAccessException e) {
