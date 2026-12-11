@@ -58,9 +58,6 @@ allprojects {
         // Compile against the Java 21 API whatever the JDK running the build (the CI also builds on 25)
         tasks.withType<JavaCompile>().configureEach {
             options.release.set(targetJavaVersion)
-            // The classes deprecated for 3.0 are still used by Structura itself until they move to internal
-            // packages: their removal warnings are meant for applications, not for this build
-            options.compilerArgs.add("-Xlint:-removal")
         }
 
         // The modules declare their names in module-info.java; the manifest carries the version
@@ -167,5 +164,6 @@ allprojects {
 // ───────────────────────────── Core module (root project) ─────────────────────────────
 
 dependencies {
-    api("org.yaml:snakeyaml:2.6")
+    // An implementation detail: no SnakeYAML type is part of Structura's API
+    implementation("org.yaml:snakeyaml:2.6")
 }

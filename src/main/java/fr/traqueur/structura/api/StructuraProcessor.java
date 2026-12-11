@@ -1,4 +1,4 @@
-package fr.traqueur.structura;
+package fr.traqueur.structura.api;
 
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.annotations.Strict;
@@ -36,10 +36,9 @@ import java.util.stream.Collectors;
  * StructuraProcessor orchestrates YAML parsing and coordinates other components.
  * It manages record instance creation and specialized enum processing.
  *
- * <p>Create one with {@link fr.traqueur.structura.api.Structura#builder() Structura.builder()}. In 3.0 the class
- * moves to {@code fr.traqueur.structura.api} and its constructors are no longer public.</p>
+ * <p>Create one with {@link Structura#builder()}.</p>
  */
-public class StructuraProcessor {
+public final class StructuraProcessor {
 
     private final boolean validateOnParse;
     private final boolean collectErrors;
@@ -53,85 +52,11 @@ public class StructuraProcessor {
     private final ValueConverter valueConverter;
 
     /**
-     * Constructs a StructuraProcessor.
-     *
-     * @param validateOnParse if true, validates instances after parsing
-     * @deprecated use {@link fr.traqueur.structura.api.Structura#builder() Structura.builder()}, which names each
-     *             option; this constructor is no longer public in 3.0
+     * Created by {@link Structura.StructuraBuilder#build()}.
      */
-    @Deprecated(since = "2.12.0", forRemoval = true)
-    public StructuraProcessor(boolean validateOnParse) {
-        this(validateOnParse, false);
-    }
-
-    /**
-     * Constructs a StructuraProcessor.
-     *
-     * @param validateOnParse if true, validates instances after parsing
-     * @param collectErrors if true, a read carries on past an error and reports every error of the
-     *                      document together in a {@link StructuraErrors}
-     * @deprecated use {@link fr.traqueur.structura.api.Structura#builder() Structura.builder()}, which names each
-     *             option; this constructor is no longer public in 3.0
-     */
-    @Deprecated(since = "2.12.0", forRemoval = true)
-    public StructuraProcessor(boolean validateOnParse, boolean collectErrors) {
-        this(validateOnParse, collectErrors, false);
-    }
-
-    /**
-     * Constructs a StructuraProcessor.
-     *
-     * @param validateOnParse if true, validates instances after parsing
-     * @param collectErrors if true, a read carries on past an error and reports every error of the
-     *                      document together in a {@link StructuraErrors}
-     * @param strictKeys if true, a key that no component reads is an error
-     *                   ({@link StructuraException.Kind#UNKNOWN_KEY}) instead of being ignored
-     * @deprecated use {@link fr.traqueur.structura.api.Structura#builder() Structura.builder()}, which names each
-     *             option; this constructor is no longer public in 3.0
-     */
-    @Deprecated(since = "2.12.0", forRemoval = true)
-    public StructuraProcessor(boolean validateOnParse, boolean collectErrors, boolean strictKeys) {
-        this(validateOnParse, collectErrors, strictKeys, null, null);
-    }
-
-    /**
-     * Constructs a StructuraProcessor.
-     *
-     * @param validateOnParse if true, validates instances after parsing
-     * @param collectErrors if true, a read carries on past an error and reports every error of the
-     *                      document together in a {@link StructuraErrors}
-     * @param strictKeys if true, a key that no component reads is an error
-     *                   ({@link StructuraException.Kind#UNKNOWN_KEY}) instead of being ignored
-     * @param readers this processor's own reader registry, looked up before the global one, or null
-     * @param polymorphics this processor's own polymorphic registries, looked up before the global ones, or null
-     * @deprecated use {@link fr.traqueur.structura.api.Structura#builder() Structura.builder()}, which names each
-     *             option; this constructor is no longer public in 3.0
-     */
-    @Deprecated(since = "2.12.0", forRemoval = true)
-    public StructuraProcessor(boolean validateOnParse, boolean collectErrors, boolean strictKeys,
-                              CustomReaderRegistry readers, PolymorphicRegistries polymorphics) {
-        this(validateOnParse, collectErrors, strictKeys, readers, polymorphics, true);
-    }
-
-    /**
-     * Constructs a StructuraProcessor.
-     *
-     * @param validateOnParse if true, validates instances after parsing
-     * @param collectErrors if true, a read carries on past an error and reports every error of the
-     *                      document together in a {@link StructuraErrors}
-     * @param strictKeys if true, a key that no component reads is an error
-     *                   ({@link StructuraException.Kind#UNKNOWN_KEY}) instead of being ignored
-     * @param readers this processor's own reader registry, looked up before the global one, or null
-     * @param polymorphics this processor's own polymorphic registries, looked up before the global ones, or null
-     * @param validateNested if true, validation also checks the records held by lists, maps and
-     *                       polymorphic components
-     * @deprecated use {@link fr.traqueur.structura.api.Structura#builder() Structura.builder()}, which names each
-     *             option; this constructor is no longer public in 3.0
-     */
-    @Deprecated(since = "2.12.0", forRemoval = true)
-    public StructuraProcessor(boolean validateOnParse, boolean collectErrors, boolean strictKeys,
-                              CustomReaderRegistry readers, PolymorphicRegistries polymorphics,
-                              boolean validateNested) {
+    StructuraProcessor(boolean validateOnParse, boolean collectErrors, boolean strictKeys,
+                       CustomReaderRegistry readers, PolymorphicRegistries polymorphics,
+                       boolean validateNested) {
         this.validateNested = validateNested;
         this.validateOnParse = validateOnParse;
         this.collectErrors = collectErrors;

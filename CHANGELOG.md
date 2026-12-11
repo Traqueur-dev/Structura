@@ -25,6 +25,14 @@ a minor version adds features without breaking existing code.
   `writers.YamlStructuraWriter`, `writers.registries.CustomWriterRegistry`, `writers.writer.*` and
   `writers.exceptions.StructuraWriterException` all move there.
 - `Polymorphism` and `UnknownKeys`, documented for tools, move from `mapping` to `schema`.
+- **`StructuraProcessor` moves to `fr.traqueur.structura.api`**, next to `Structura`, and is final. Its
+  constructors, deprecated in 2.12, are no longer public: `Structura.builder()` creates it.
+- **SnakeYAML is a runtime dependency only.** No SnakeYAML type is part of Structura's API: your code no
+  longer compiles against SnakeYAML through Structura. Declare it yourself if you use it directly.
+
+### Removed
+
+- **`Updater`**, deprecated since 2.11.2, which no longer did anything Structura used.
 
 ## 2.12.0 — On Maven Central, with less to write
 

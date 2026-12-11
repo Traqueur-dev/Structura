@@ -1,5 +1,6 @@
 package fr.traqueur.structura;
 
+import fr.traqueur.structura.api.StructuraProcessor;
 import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
 import org.junit.jupiter.api.*;

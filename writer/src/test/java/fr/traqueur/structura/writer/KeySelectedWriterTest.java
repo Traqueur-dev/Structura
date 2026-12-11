@@ -1,6 +1,6 @@
 package fr.traqueur.structura.writer;
 
-import fr.traqueur.structura.StructuraProcessor;
+import fr.traqueur.structura.api.StructuraProcessor;
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.annotations.Polymorphic;
 import fr.traqueur.structura.annotations.defaults.DefaultInt;

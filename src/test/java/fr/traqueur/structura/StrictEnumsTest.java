@@ -1,5 +1,6 @@
 package fr.traqueur.structura;
 
+import fr.traqueur.structura.api.StructuraProcessor;
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.annotations.Strict;
 import fr.traqueur.structura.annotations.defaults.DefaultInt;
