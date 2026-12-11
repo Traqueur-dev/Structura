@@ -30,6 +30,10 @@ a minor version adds features without breaking existing code.
 - **SnakeYAML is a runtime dependency only.** No SnakeYAML type is part of Structura's API: your code no
   longer compiles against SnakeYAML through Structura. Declare it yourself if you use it directly.
 
+- **A new README**: what Structura is, installation and the reasons to use it on one screen; the reference moves to
+  [docs/](docs/README.md), one page per subject, with a new page for Minecraft plugins and the validation
+  annotations documented. Every exported package has its own Javadoc overview.
+
 ### Removed
 
 - **`Updater`**, deprecated since 2.11.2, which no longer did anything Structura used.
