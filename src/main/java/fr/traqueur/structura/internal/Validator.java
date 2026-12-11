@@ -165,7 +165,8 @@ public class Validator {
      * @param path The path for error messages.
      */
     private void validateEnum(Object enumInstance, String path, String documentPath, boolean nested) {
-        Class<?> enumClass = enumInstance.getClass();
+        // A constant with a body is an anonymous subclass: its fields are declared by the enum itself
+        Class<?> enumClass = ((Enum<?>) enumInstance).getDeclaringClass();
         Field[] fields = enumClass.getDeclaredFields();
 
         for (Field field : fields) {
@@ -173,27 +174,25 @@ public class Validator {
                 continue;
             }
 
+            Options options = field.getAnnotation(Options.class);
+            String fieldDocumentPath = documentPath == null ? null
+                    : options != null && options.inline() ? documentPath
+                    : join(documentPath, new FieldMapper().getFieldNameFromField(field));
             try {
                 field.setAccessible(true);
                 Object value = field.get(enumInstance);
                 String fieldPath = path.isEmpty() ? field.getName() : path + "." + field.getName();
 
-                validateField(enumClass, value, field, fieldPath);
+                validateField(field.getType(), value, field, fieldPath);
 
                 if (value != null && nested) {
-                    Options options = field.getAnnotation(Options.class);
-                    String fieldDocumentPath = documentPath == null ? null
-                            : options != null && options.inline() ? documentPath
-                            : join(documentPath, new FieldMapper().getFieldNameFromField(field));
                     validateContent(value, fieldPath, fieldDocumentPath);
                 }
             } catch (IllegalAccessException e) {
                 throw new ValidationException("Failed to validate enum field: " + field.getName(), e);
             } catch (ValidationException e) {
-                if (documentPath != null) {
-                    e.atPath(documentPath);
-                }
-                ReadSession.report(e);
+                // Collected when the read collects errors, so that the next fields are validated too
+                ReadSession.report(e.atPath(fieldDocumentPath));
             }
         }
     }

@@ -42,9 +42,9 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("dev.traqueur.structura:structura-core:3.0.0")
+    implementation("dev.traqueur.structura:structura-core:3.0.1")
     // Optional: write records back to YAML
-    implementation("dev.traqueur.structura:structura-writer:3.0.0")
+    implementation("dev.traqueur.structura:structura-writer:3.0.1")
 }
 ```
 
@@ -52,8 +52,8 @@ Gradle (Groovy DSL):
 
 ```groovy
 dependencies {
-    implementation 'dev.traqueur.structura:structura-core:3.0.0'
-    implementation 'dev.traqueur.structura:structura-writer:3.0.0'
+    implementation 'dev.traqueur.structura:structura-core:3.0.1'
+    implementation 'dev.traqueur.structura:structura-writer:3.0.1'
 }
 ```
 
@@ -63,12 +63,12 @@ Maven:
 <dependency>
     <groupId>dev.traqueur.structura</groupId>
     <artifactId>structura-core</artifactId>
-    <version>3.0.0</version>
+    <version>3.0.1</version>
 </dependency>
 <dependency>
     <groupId>dev.traqueur.structura</groupId>
     <artifactId>structura-writer</artifactId>
-    <version>3.0.0</version>
+    <version>3.0.1</version>
 </dependency>
 ```
 
@@ -96,7 +96,7 @@ settings and the rest of your code stays visible.
   `LocalDateTime`, `Instant`, `Duration` (`30s`, `1h30m`) and `Optional<T>`, with no custom reader;
 - defaults with `@Default("30s")` or the typed `@DefaultInt(27)`, `@DefaultString`...;
 - flattening with `@Options(inline = true)`, a map's key as a field with `@Options(isKey = true)`;
-- configurable enums, whose constants are filled from a file;
+- [configurable enums](docs/enums.md), whose constants are filled from a file;
 - a default file shipped in your jar with the user's file layered on top.
 
 → [Records and keys](docs/records.md)

@@ -1,7 +1,8 @@
 # Structura documentation
 
 - [Records and keys](records.md): key names, defaults, optional keys, flattening, key mapping, collections, value
-  types, configurable enums, layered sources
+  types, layered sources
+- [Configurable enums](enums.md): constants filled from a file, what the file must hold, reloading
 - [Validation and errors](validation.md): validation annotations, located errors, all errors at once, strict keys
 - [Polymorphism](polymorphism.md): `@Polymorphic` interfaces, sealed interfaces, the five layouts
 - [Custom readers](readers.md): your own types, generic types, registries per processor

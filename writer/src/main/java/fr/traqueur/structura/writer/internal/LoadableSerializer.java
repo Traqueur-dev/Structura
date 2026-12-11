@@ -660,7 +660,7 @@ public class LoadableSerializer {
 
     private Map<String, Object> toEnumFieldsMap(Enum<?> constant, boolean applyDefaults) {
         Map<String, Object> result = new LinkedHashMap<>();
-        for (Field field : constant.getClass().getDeclaredFields()) {
+        for (Field field : constant.getDeclaringClass().getDeclaredFields()) {
             if (field.isSynthetic() || field.isEnumConstant() || Modifier.isStatic(field.getModifiers())) {
                 continue;
             }

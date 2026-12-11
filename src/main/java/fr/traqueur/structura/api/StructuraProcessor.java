@@ -484,7 +484,8 @@ public final class StructuraProcessor {
      * @param path the path of the constant in the document
      */
     private void injectDataIntoEnum(Enum<?> enumConstant, Object data, String path) {
-        Class<?> enumClass = enumConstant.getClass();
+        // A constant with a body is an anonymous subclass: its fields are declared by the enum itself
+        Class<?> enumClass = enumConstant.getDeclaringClass();
         Field[] fields = enumClass.getDeclaredFields();
         boolean hasInlineField = rejectSeveralInlineFields(enumClass, fields);
 
