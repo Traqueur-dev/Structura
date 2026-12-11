@@ -2,7 +2,7 @@ package fr.traqueur.structura.api;
 
 import fr.traqueur.structura.StructuraProcessor;
 import fr.traqueur.structura.exceptions.StructuraException;
-import fr.traqueur.structura.mapping.FieldMapper;
+import fr.traqueur.structura.internal.FieldMapper;
 import fr.traqueur.structura.registries.CustomReaderRegistry;
 import fr.traqueur.structura.registries.PolymorphicRegistries;
 import fr.traqueur.structura.schema.Schema;
