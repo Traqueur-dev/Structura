@@ -185,4 +185,50 @@ class DescriptionCommentsTest {
         Structura.write(plain, new Memory(4));
         assertEquals("size: 4\n", Files.readString(plain));
     }
+
+    @Description("Databases the plugin can use")
+    public enum Database implements Loadable {
+        @Description("The default database")
+        MYSQL(3306, null),
+        POSTGRESQL(5432, null);
+
+        @Description("Port it listens on")
+        private int port;
+        @Description("Host, localhost when absent")
+        @DefaultString("localhost")
+        private String host;
+
+        Database(int port, String host) {
+            this.port = port;
+            this.host = host;
+        }
+    }
+
+    @Test
+    @DisplayName("writeEnum and saveDefaultEnum document constants and fields")
+    void enums() throws Exception {
+        Path file = dir.resolve("databases.yml");
+
+        Structura.saveDefaultEnum(file, Database.class);
+
+        assertEquals("""
+                # Databases the plugin can use
+
+                # The default database
+                mysql:
+                  # Port it listens on
+                  port: 3306
+                  # Host, localhost when absent
+                  host: localhost
+                postgresql:
+                  # Port it listens on
+                  port: 5432
+                  # Host, localhost when absent
+                  host: localhost
+                """, Files.readString(file));
+
+        Structura.writeEnum(file, Database.class);
+        assertTrue(Files.readString(file).startsWith("# Databases the plugin can use\n\n# The default database\nmysql:\n"),
+                Files.readString(file));
+    }
 }

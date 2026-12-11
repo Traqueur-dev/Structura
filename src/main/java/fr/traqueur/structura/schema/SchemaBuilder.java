@@ -264,7 +264,8 @@ public final class SchemaBuilder {
         Schema schema = new Schema(null, enumClass, Shape.SECTION, true, null,
                 describe(enumClass.getAnnotation(Description.class), null));
         for (Object constant : enumClass.getEnumConstants()) {
-            Schema entry = new Schema(FieldMapper.keyOf((Enum<?>) constant), enumClass, Shape.SECTION, true, null, null);
+            Schema entry = new Schema(FieldMapper.keyOf((Enum<?>) constant), enumClass, Shape.SECTION, true, null,
+                    constantDescription((Enum<?>) constant));
             Arrays.stream(enumClass.getDeclaredFields())
                     .filter(field -> !field.isSynthetic() && !field.isEnumConstant()
                             && !java.lang.reflect.Modifier.isStatic(field.getModifiers()))
@@ -289,6 +290,14 @@ public final class SchemaBuilder {
         try {
             return DefaultValueRegistry.getInstance().getDefaultValue(parameter.getType(), List.of(parameter.getAnnotations()));
         } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static String constantDescription(Enum<?> constant) {
+        try {
+            return description(constant.getDeclaringClass().getField(constant.name()));
+        } catch (NoSuchFieldException e) {
             return null;
         }
     }
