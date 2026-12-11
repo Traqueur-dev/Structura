@@ -6,10 +6,10 @@ import java.nio.file.Path;
  * SPI contract for serializing {@link Loadable} records back to YAML.
  *
  * <p>Defined in the core module but <strong>not implemented here</strong>.
- * The optional {@code structura-writers} module provides an implementation
+ * The optional {@code structura-writer} module provides an implementation
  * discovered at runtime via {@link java.util.ServiceLoader}.</p>
  *
- * <p>If {@code structura-writers} is absent from the classpath,
+ * <p>If {@code structura-writer} is absent from the classpath,
  * calls to {@link Structura#write} and {@link Structura#saveDefault}
  * throw a {@link fr.traqueur.structura.exceptions.StructuraException}.</p>
  */
