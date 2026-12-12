@@ -34,8 +34,6 @@ shop.yml:2:1: unknown key 'max-item' (did you mean 'max-items'?)
 Keys are the components in kebab-case, defaults and validation are annotations, and every error carries the
 file, the line, the column and the path of the value. No getters, no setters, no mapper to configure.
 
-https://github.com/user-attachments/assets/2dcaa298-9e4f-4838-9e81-c4cf4b6e0e40
-
 ## Installation
 
 Structura is on Maven Central and needs Java 21. Its only dependency is SnakeYAML.
