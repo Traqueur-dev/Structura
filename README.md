@@ -7,6 +7,8 @@
 
 **YAML configuration read into Java records, with errors that tell your users which line to fix.**
 
+https://github.com/user-attachments/assets/588d803f-4e3a-46e4-869b-e10ddffc7fd2
+
 ```java
 @Strict
 public record Shop(String name, @Min(1) @Max(54) int maxItems, @Default("30m") Duration restock,
@@ -31,8 +33,6 @@ shop.yml:2:1: unknown key 'max-item' (did you mean 'max-items'?)
 
 Keys are the components in kebab-case, defaults and validation are annotations, and every error carries the
 file, the line, the column and the path of the value. No getters, no setters, no mapper to configure.
-
-https://github.com/user-attachments/assets/2dcaa298-9e4f-4838-9e81-c4cf4b6e0e40
 
 ## Installation
 
