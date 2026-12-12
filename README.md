@@ -7,6 +7,8 @@
 
 **YAML configuration read into Java records, with errors that tell your users which line to fix.**
 
+https://github.com/user-attachments/assets/588d803f-4e3a-46e4-869b-e10ddffc7fd2
+
 ```java
 @Strict
 public record Shop(String name, @Min(1) @Max(54) int maxItems, @Default("30m") Duration restock,
