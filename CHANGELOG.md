@@ -3,6 +3,14 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
+## Unreleased
+
+### Fixed
+
+- **A record with more than one constructor** is always read, described and written through its canonical
+  constructor. Java gives the constructors of a class in no particular order, so such a record sometimes failed
+  to load with `Unable to find parameter at index`, and loaded again after a restart.
+
 ## 3.0.1 — Enums with a body
 
 A fix for configurable enums (enums that implement `Loadable`) and a page that documents them. No change to
