@@ -43,7 +43,7 @@ public class DefaultInstanceFactory {
         }
 
         RecordComponent[] components = configClass.getRecordComponents();
-        Constructor<?> constructor = configClass.getDeclaredConstructors()[0];
+        Constructor<?> constructor = FieldMapper.canonicalConstructor(configClass);
         Parameter[] parameters = constructor.getParameters();
         Object[] args = new Object[components.length];
 
