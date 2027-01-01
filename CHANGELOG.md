@@ -3,7 +3,10 @@
 All notable changes to Structura. Versions follow [semantic versioning](https://semver.org):
 a minor version adds features without breaking existing code.
 
-## Unreleased
+## 3.0.2 — Records with several constructors
+
+A fix for records that declare more than one constructor. No change to the API: replace `3.0.1` with `3.0.2` in
+your build.
 
 ### Fixed
 
