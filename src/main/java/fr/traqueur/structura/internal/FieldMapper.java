@@ -6,6 +6,7 @@ import fr.traqueur.structura.exceptions.StructuraException;
 import fr.traqueur.structura.registries.DefaultValueRegistry;
 
 import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
@@ -194,6 +195,28 @@ public class FieldMapper {
     }
 
     /**
+     * The canonical constructor of a record: the one whose parameters are its components. A record may
+     * declare other constructors, and the JVM gives them all in no particular order.
+     *
+     * @param recordClass the record class
+     * @return its canonical constructor
+     * @throws StructuraException if the class is not a record
+     */
+    public static Constructor<?> canonicalConstructor(Class<?> recordClass) {
+        if (!recordClass.isRecord()) {
+            throw new StructuraException("Class " + recordClass.getName() + " is not a record type");
+        }
+        Class<?>[] types = Arrays.stream(recordClass.getRecordComponents())
+                .map(RecordComponent::getType)
+                .toArray(Class<?>[]::new);
+        try {
+            return recordClass.getDeclaredConstructor(types);
+        } catch (NoSuchMethodException e) {
+            throw new StructuraException("Unable to find the canonical constructor of " + recordClass.getName(), e);
+        }
+    }
+
+    /**
      * Gets all field names of a record for complex key mapping.
      *
      * @param recordClass the record class
@@ -350,7 +373,7 @@ public class FieldMapper {
      */
     private Parameter getConstructorParameter(Class<?> recordClass, String componentName, int index) {
         try {
-            return recordClass.getDeclaredConstructors()[0].getParameters()[index];
+            return canonicalConstructor(recordClass).getParameters()[index];
         } catch (Exception e) {
             throw new StructuraException("Unable to find parameter for component: " + componentName, e);
         }

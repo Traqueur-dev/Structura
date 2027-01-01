@@ -161,7 +161,7 @@ public class LoadableSerializer {
         }
 
         RecordComponent[] components  = clazz.getRecordComponents();
-        Constructor<?>    constructor = clazz.getDeclaredConstructors()[0];
+        Constructor<?>    constructor = FieldMapper.canonicalConstructor(clazz);
         Parameter[]       parameters  = constructor.getParameters();
 
         RecordComponent keyComponent = fieldMapper.findKeyComponent(components);
@@ -592,7 +592,7 @@ public class LoadableSerializer {
     }
 
     private static boolean isInline(Class<?> recordClass, int index) {
-        Options options = recordClass.getDeclaredConstructors()[0].getParameters()[index].getAnnotation(Options.class);
+        Options options = FieldMapper.canonicalConstructor(recordClass).getParameters()[index].getAnnotation(Options.class);
         return options != null && options.inline();
     }
 

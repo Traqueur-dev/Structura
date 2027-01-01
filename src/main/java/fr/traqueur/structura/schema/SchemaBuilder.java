@@ -171,7 +171,7 @@ final class SchemaBuilder {
      */
     private void fill(Schema schema, Class<?> recordClass) {
         RecordComponent[] components = recordClass.getRecordComponents();
-        Parameter[] parameters = recordClass.getDeclaredConstructors()[0].getParameters();
+        Parameter[] parameters = FieldMapper.canonicalConstructor(recordClass).getParameters();
 
         for (int i = 0; i < components.length; i++) {
             RecordComponent component = components[i];

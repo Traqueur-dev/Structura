@@ -834,7 +834,7 @@ public class RecordInstanceFactory {
      */
     private Parameter getConstructorParameter(Class<?> recordClass, int index) {
         try {
-            Constructor<?> constructor = recordClass.getDeclaredConstructors()[0];
+            Constructor<?> constructor = FieldMapper.canonicalConstructor(recordClass);
             return constructor.getParameters()[index];
         } catch (Exception e) {
             throw new StructuraException("Unable to find parameter at index: " + index + " for class: " + recordClass.getName(), e);
@@ -858,7 +858,7 @@ public class RecordInstanceFactory {
      */
     private Object instantiateRecord(Class<?> recordClass, Object[] args, String path) {
         try {
-            Constructor<?> constructor = recordClass.getDeclaredConstructors()[0];
+            Constructor<?> constructor = FieldMapper.canonicalConstructor(recordClass);
             constructor.setAccessible(true);
             return constructor.newInstance(args);
         } catch (InvocationTargetException e) {
